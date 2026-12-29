@@ -1,0 +1,14 @@
+{% for item in items %}
+<article class="card {{ 'done' if item.done }}">
+  <h3>{{ item.title }}</h3>
+  <small>{% if g.user.role == 'tutor' %}{{ item.username }} · {% endif %}{% if item.due %}Due / Срок: {{ item.due }} · {% endif %}{{ 'Done / Готово' if item.done else 'To do / Сделать' }}</small>
+  {% if item.details %}<p class="details">{{ item.details }}</p>{% endif %}
+  {% if item.pdf_stored %}<p><a href="{{ url_for('homework_pdf', homework_id=item.id) }}">PDF: {{ item.pdf_name }}</a></p>{% endif %}
+  <form method="post" action="{{ url_for('toggle', homework_id=item.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <button>{{ 'Not done / Не готово' if item.done else 'Mark done / Выполнено' }}</button>
+  </form>
+</article>
+{% else %}
+<p>No homework yet / Заданий пока нет</p>
+{% endfor %}

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Lessons</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<header>
+  <strong>English Lessons</strong>
+  {% if g.user %}
+  <form method="post" action="{{ url_for('logout') }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <button class="link">Log out / Выйти</button>
+  </form>
+  {% endif %}
+</header>
+<main>
+  {% for message in get_flashed_messages() %}<p class="notice">{{ message }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</html>

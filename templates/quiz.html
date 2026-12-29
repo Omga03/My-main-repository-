@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, say %}
+{% block content %}
+<h1>{{ quiz.title }}</h1>
+{% if results %}<p class="bubble hello big">{{ t('Score', 'Результат') }}: {{ results|selectattr(1)|list|length }}/{{ results|length }}</p>{% endif %}
+<form method="post">{{ csrf() }}
+{% for q in questions %}{% set i = loop.index0 %}
+<fieldset class="card {% if results %}{{ 'right' if results[i][1] else 'wrong' }}{% endif %}">
+  <legend>{{ q.q }}</legend>{{ say(q.q) }}
+  {% for o in q.options %}<label class="choice"><input type="radio" name="q{{ i }}" value="{{ o }}" required {{ 'checked' if results and results[i][0] == o }}> {{ o }}</label>
+  {% else %}<input name="q{{ i }}" autocapitalize="none" autocomplete="off" aria-label="{{ t('Your answer', 'Ваш ответ') }}" value="{{ results[i][0] if results }}" required>{% endfor %}
+  {% if results and not results[i][1] %}<p>{{ t('Right answer', 'Правильно') }}: <strong>{{ q.right[0] }}</strong></p>{% endif %}
+</fieldset>
+{% endfor %}
+<button>{{ t('Check answers', 'Проверить') }}</button>
+</form>
+{% endblock %}

@@ -1,6 +1,9 @@
 # English Lessons
 
-A small tutoring portal: tutor and student logins, homework with PDF uploads, mark as done.
+A tutoring portal for one tutor and their students, in English or Russian:
+lessons with time zones and calendar export, homework with answers and feedback,
+auto-graded quizzes, spaced-repetition flashcards with audio, a lesson library,
+text and voice chat, streaks and points.
 
 ## Run
 
@@ -18,4 +21,5 @@ On a live HTTPS host, set `COOKIE_SECURE=1`.
 
 ## Not built yet
 
-Lesson scheduling, quizzes, speech videos, password changes, login rate limiting, deployment.
+Deployment, email or push reminders, payments, live video (lessons use your own call link).
+Voice recording needs HTTPS (or localhost).

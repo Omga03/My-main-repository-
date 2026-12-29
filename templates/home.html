@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, say %}
+{% block content %}
+<div class="bubble hello"><h1>{{ t('Hi', 'Привет') }}, {{ g.user.username }}!</h1></div>
+{% if me %}
+<section class="card stats">
+  <div><strong>🔥 {{ me.streak }}</strong>{{ t('day streak', 'дней подряд') }}</div>
+  <div><strong>⭐ {{ me.points }}</strong>{{ t('points', 'очков') }}</div>
+  <div><strong>{{ me.level }}</strong>{{ t('level', 'уровень') }}</div>
+  <progress max="100" value="{{ me.into }}">{{ me.into }}</progress>
+  <ol class="week">{% for day, on in me.week %}<li class="{{ 'on' if on }}">{{ day }}</li>{% endfor %}</ol>
+</section>
+{% if due_words %}<a class="card action" href="{{ url_for('words') }}">{{ t('Cards to practise', 'Карточек на повторение') }}: {{ due_words }}</a>{% endif %}
+{% endif %}
+<section class="bubble reply">
+  <h2>{{ t('Phrase of the day', 'Фраза дня') }}</h2>
+  <p class="big">{{ phrase[0] }} {{ say(phrase[0]) }}</p><p>{{ phrase[1] }}</p>
+</section>
+<h2>{{ t('Next lessons', 'Ближайшие уроки') }}</h2>
+{% for l in upcoming %}
+<article class="card"><h3>{{ l.topic }}</h3><p>{{ l.starts_utc|local }}{% if g.user.role == 'tutor' %}, {{ l.username }}{% endif %}</p>
+  {% if l.link %}<a class="button" href="{{ l.link }}" rel="noopener noreferrer" target="_blank">{{ t('Join lesson', 'Подключиться') }}</a>{% endif %}</article>
+{% else %}<p class="empty">{{ t('No lessons planned.', 'Уроков пока нет.') }}</p>{% endfor %}
+<h2>{{ t('Waiting for your feedback', 'Ждут проверки') if g.user.role == 'tutor' else t('To do', 'Сделать') }}</h2>
+{% for h in todo %}<a class="card action" href="{{ url_for('homework_list') }}">{{ h.title }}{% if g.user.role == 'tutor' %}, {{ h.username }}{% endif %}</a>
+{% else %}<p class="empty">{{ t('All caught up.', 'Всё сделано.') }}</p>{% endfor %}
+{% if g.user.role == 'tutor' %}
+<h2>{{ t('Students', 'Ученики') }}</h2>
+{% for s, p in students %}
+<details class="card"><summary>{{ s.username }}: 🔥 {{ p.streak }}, ⭐ {{ p.points }}</summary>
+  <p>{{ s.tz }}</p>
+  <form method="post" action="{{ url_for('reset_password', student_id=s.id) }}">{{ csrf() }}
+    <label>{{ t('New password', 'Новый пароль') }} <input name="password" minlength="8" required autocomplete="off"></label><button>{{ t('Reset password', 'Сбросить пароль') }}</button></form>
+</details>
+{% endfor %}
+<details class="card"><summary>{{ t('Add a student', 'Добавить ученика') }}</summary>
+<form method="post" action="{{ url_for('new_student') }}">{{ csrf() }}
+  <label>{{ t('Username', 'Логин') }} <input name="username" autocapitalize="none" autocomplete="off" required></label>
+  <label>{{ t('Temporary password (8+)', 'Временный пароль (8+)') }} <input name="password" minlength="8" autocomplete="off" required></label>
+  <label>{{ t('Time zone', 'Часовой пояс') }} <select name="tz">{% for z in zones %}<option {{ 'selected' if z == 'Europe/Moscow' }}>{{ z }}</option>{% endfor %}</select></label>
+  <button>{{ t('Add student', 'Добавить') }}</button>
+</form></details>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ csrf_token() }}">{% endmacro %}
+{% macro who(students, everyone=false) %}
+<label>{{ t('Student', 'Ученик') }}
+  <select name="student_id" {{ '' if everyone else 'required' }}>
+    {% if everyone %}<option value="">{{ t('All students', 'Все ученики') }}</option>{% endif %}
+    {% for s in students %}<option value="{{ s.id }}">{{ s.username }}</option>{% endfor %}
+  </select></label>
+{% endmacro %}
+{% macro say(text) %}<button type="button" class="say" data-say="{{ text }}" aria-label="{{ t('Listen', 'Слушать') }}">🔊</button>{% endmacro %}
+{% macro delete(url) %}<form method="post" action="{{ url }}" data-confirm="{{ t('Delete this?', 'Удалить?') }}">{{ csrf() }}<button class="danger">{{ t('Delete', 'Удалить') }}</button></form>{% endmacro %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, who %}
+{% block content %}
+<h1>{{ t('Lessons', 'Уроки') }}</h1>
+<p class="meta">{{ t('Times are shown for', 'Время для пояса') }} {{ g.user.tz }}.</p>
+{% if g.user.role == 'tutor' %}
+<details class="card"><summary>{{ t('Schedule a lesson', 'Запланировать урок') }}</summary>
+<form method="post">{{ csrf() }}{{ who(students) }}
+  <label>{{ t('Topic', 'Тема') }} <input name="topic" required></label>
+  <label>{{ t('Start (your time)', 'Начало (ваше время)') }} <input type="datetime-local" name="starts" required></label>
+  <label>{{ t('Minutes', 'Минут') }} <input type="number" name="minutes" value="60" min="10" max="240"></label>
+  <label>{{ t('Repeat weekly, number of weeks', 'Сколько недель подряд') }} <input type="number" name="weeks" value="1" min="1" max="26"></label>
+  <label>{{ t('Video call link', 'Ссылка на звонок') }} <input type="url" name="link" placeholder="https://"></label>
+  <button>{{ t('Schedule', 'Запланировать') }}</button>
+</form></details>
+{% endif %}
+{% for heading, list in [(t('Coming up', 'Предстоящие'), planned), (t('History', 'История'), past)] %}
+<h2>{{ heading }}</h2>
+{% for l in list %}
+<article class="card {{ 'done' if l.status != 'planned' }}">
+  <h3>{{ l.topic }}</h3>
+  <p>{{ l.starts_utc|local }}, {{ l.minutes }} {{ t('min', 'мин') }}{% if g.user.role == 'tutor' %}, {{ l.username }}{% endif %}
+    <span class="tag">{{ {'planned': t('planned','запланирован'), 'done': t('done','проведён'), 'cancelled': t('cancelled','отменён')}[l.status] }}</span></p>
+  {% if l.notes %}<p class="pre bubble hello">{{ l.notes }}</p>{% endif %}
+  {% if l.status == 'planned' %}<p>{% if l.link %}<a class="button" href="{{ l.link }}" rel="noopener noreferrer" target="_blank">{{ t('Join lesson', 'Подключиться') }}</a> {% endif %}<a href="{{ url_for('lesson_ics', item_id=l.id) }}">{{ t('Add to calendar', 'В календарь') }}</a></p>{% endif %}
+  {% if g.user.role == 'tutor' %}<details><summary>{{ t('Notes and status', 'Заметки и статус') }}</summary>
+  <form method="post" action="{{ url_for('update_lesson', item_id=l.id) }}">{{ csrf() }}
+    <label>{{ t('Status', 'Статус') }} <select name="status">{% for v, en, ru in [('planned','Planned','Запланирован'),('done','Done','Проведён'),('cancelled','Cancelled','Отменён')] %}<option value="{{ v }}" {{ 'selected' if v == l.status }}>{{ t(en, ru) }}</option>{% endfor %}</select></label>
+    <label>{{ t('Notes the student sees', 'Заметки для ученика') }} <textarea name="notes">{{ l.notes }}</textarea></label>
+    <button>{{ t('Save', 'Сохранить') }}</button></form></details>{% endif %}
+</article>
+{% else %}<p class="empty">{{ t('Nothing here yet.', 'Пока пусто.') }}</p>{% endfor %}
+{% endfor %}
+{% endblock %}

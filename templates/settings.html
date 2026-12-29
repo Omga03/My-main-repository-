@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block content %}
+<h1>{{ t('Settings', 'Настройки') }}</h1>
+<form method="post" class="card">{{ csrf() }}
+  <label>{{ t('Time zone', 'Часовой пояс') }} <select name="tz">{% for z in zones %}<option {{ 'selected' if z == g.user.tz }}>{{ z }}</option>{% endfor %}</select></label>
+  <label>{{ t('Current password', 'Текущий пароль') }} <input type="password" name="old" autocomplete="current-password"></label>
+  <label>{{ t('New password (leave empty to keep)', 'Новый пароль (пусто = не менять)') }} <input type="password" name="new" minlength="8" autocomplete="new-password"></label>
+  <button>{{ t('Save', 'Сохранить') }}</button>
+</form>
+<form method="post" action="{{ url_for('logout') }}">{{ csrf() }}<button class="quiet">{{ t('Log out', 'Выйти') }}</button></form>
+{% endblock %}

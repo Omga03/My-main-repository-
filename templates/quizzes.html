@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, who, delete %}
+{% block content %}
+<h1>{{ t('Quizzes', 'Тесты') }}</h1>
+{% if g.user.role == 'tutor' %}
+<details class="card" {{ 'open' if draft }}><summary>{{ t('Make a quiz', 'Создать тест') }}</summary>
+<p>{{ t('Blank line between questions. * marks the right choice, - a wrong one, = a typed answer.', 'Пустая строка между вопросами. * верный вариант, - неверный, = ответ вводом.') }}</p>
+<form method="post">{{ csrf() }}{{ who(students, true) }}
+  <label>{{ t('Title', 'Название') }} <input name="title" value="{{ draft.get('title','') }}" required></label>
+  <label>{{ t('Questions', 'Вопросы') }} <textarea name="source" rows="9" required placeholder="She ___ to school.&#10;* goes&#10;- go&#10;&#10;Past of 'buy'?&#10;= bought">{{ draft.get('source','') }}</textarea></label>
+  <button>{{ t('Publish quiz', 'Опубликовать') }}</button>
+</form></details>
+{% endif %}
+{% for q in items %}<article class="card"><h3><a href="{{ url_for('take_quiz', item_id=q.id) }}">{{ q.title }}</a></h3>
+{% if g.user.role == 'tutor' %}{{ delete(url_for('delete_quiz', item_id=q.id)) }}{% endif %}</article>
+{% else %}<p class="empty">{{ t('No quizzes yet.', 'Тестов пока нет.') }}</p>{% endfor %}
+{% if attempts %}<h2>{{ t('Recent results', 'Результаты') }}</h2><ul class="card">
+{% for a in attempts %}<li>{{ a.title }}: {{ a.score }}/{{ a.total }} ({% if g.user.role == 'tutor' %}{{ a.username }}, {% endif %}{{ a.day }})</li>{% endfor %}</ul>{% endif %}
+{% endblock %}

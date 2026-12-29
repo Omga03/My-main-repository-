@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block content %}
+<h1>{{ t('Chat', 'Чат') }}</h1>
+{% if g.user.role == 'tutor' %}<p class="row">{% for s in students %}<a class="button {{ '' if s.id == student_id else 'quiet' }}" href="{{ url_for('messages', student=s.id) }}">{{ s.username }}</a>{% endfor %}</p>{% endif %}
+{% if student_id %}
+{% for m in thread %}<div class="bubble {{ 'reply' if m.sender_id == g.user.id else 'hello' }}">
+  {% if m.body %}<p class="pre">{{ m.body }}</p>{% endif %}
+  {% if m.audio %}<audio controls preload="none" src="{{ url_for('message_audio', item_id=m.id) }}"></audio>{% endif %}
+  <p class="meta">{{ m.sent_utc|local }}</p></div>
+{% else %}<p class="empty">{{ t('Say hello, or send a voice message to practise speaking.', 'Поздоровайтесь или отправьте голосовое для практики.') }}</p>{% endfor %}
+<form method="post" enctype="multipart/form-data" class="card">{{ csrf() }}
+  {% if g.user.role == 'tutor' %}<input type="hidden" name="student" value="{{ student_id }}">{% endif %}
+  <label>{{ t('Message', 'Сообщение') }} <textarea name="body" rows="2"></textarea></label>
+  <button type="button" class="quiet" data-record data-start="{{ t('Record voice', 'Записать голос') }}" data-stop="{{ t('Stop recording', 'Остановить') }}" hidden>{{ t('Record voice', 'Записать голос') }}</button>
+  <audio data-preview controls hidden></audio>
+  <label>{{ t('Or attach audio', 'Или прикрепите аудио') }} <input type="file" name="audio" accept="audio/*,.m4a"></label>
+  <button>{{ t('Send', 'Отправить') }}</button>
+</form>
+{% else %}<p class="empty">{{ t('Choose a student.', 'Выберите ученика.') }}</p>{% endif %}
+{% endblock %}

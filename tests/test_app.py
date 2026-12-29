@@ -68,9 +68,103 @@ def test_homework_flow_and_privacy(app):
     assert "Past tense" not in boris.get("/").get_data(as_text=True)
     assert boris.get("/homework/1/pdf").status_code == 404
     anna.post("/homework/1/toggle", data={"csrf": token(anna)})
-    assert "Done / Готово" in anna.get("/").get_data(as_text=True)
+    assert ">Done<" in anna.get("/homework").get_data(as_text=True)
 
 
 def test_rejects_fake_pdf(app):
     page = assign(login(app, "teacher"), content=b"<html>", filename="bad.pdf")
     assert "not a PDF" in page.get_data(as_text=True)
+
+
+def post(client, url, **data):
+    return client.post(url, data={"csrf": token(client), **data}, follow_redirects=True)
+
+
+def page(client, url):
+    response = client.get(url)
+    assert response.status_code == 200, url
+    return response.get_data(as_text=True)
+
+
+@pytest.mark.parametrize("lang", ["en", "ru"])
+def test_every_page_renders(app, lang):
+    for name in ("teacher", "anna"):
+        client = login(app, name)
+        post(client, "/language", lang=lang)
+        for url in ("/", "/lessons", "/homework", "/quizzes", "/words", "/library",
+                    "/messages", "/messages?student=2", "/settings"):
+            page(client, url)
+
+
+def test_lesson_times_follow_each_time_zone(app):
+    teacher, anna = login(app, "teacher"), login(app, "anna")
+    post(teacher, "/settings", tz="Asia/Bangkok")
+    post(teacher, "/lessons", student_id="2", topic="Travel", starts="2027-01-10T18:00",
+         minutes="60", weeks="2", link="javascript:alert(1)")
+    text = page(anna, "/lessons")
+    assert "10.01.2027 14:00" in text and "17.01.2027 14:00" in text
+    assert "javascript:" not in text
+    assert "DTSTART:20270110T110000Z" in page(anna, "/lessons/1/calendar.ics")
+    assert login(app, "boris").get("/lessons/1/calendar.ics").status_code == 404
+
+
+def test_quiz_is_graded_and_points_are_not_farmed(app):
+    teacher, anna = login(app, "teacher"), login(app, "anna")
+    post(teacher, "/quizzes", title="Verbs", source="She ___.\n* goes\n- go\n\nPast of buy?\n= bought")
+    for _ in range(2):
+        assert "2/2" in post(anna, "/quizzes/1", q0="goes", q1=" Bought. ").get_data(as_text=True)
+    assert "⭐ 9<" in page(anna, "/")
+    assert "Check this question" in post(teacher, "/quizzes", title="x", source="No answers").get_data(as_text=True)
+
+
+def test_flashcards_leave_todays_pile(app):
+    anna = login(app, "anna")
+    post(anna, "/words", list="cat | кот | A cat.")
+    assert "Left today: 1" in page(anna, "/words")
+    post(anna, "/words/1/review", knew="1")
+    assert "No cards due today" in page(anna, "/words")
+    assert login(app, "boris").post("/words/1/review").status_code == 400
+
+
+def test_private_library_item_and_messages(app):
+    teacher = login(app, "teacher")
+    post(teacher, "/library", student_id="2", title="Secret", course="A")
+    post(teacher, "/messages", student="2", body="Hello Anna")
+    assert "Hello Anna" in page(login(app, "anna"), "/messages")
+    boris = login(app, "boris")
+    assert "Secret" not in page(boris, "/library")
+    assert "Hello Anna" not in page(boris, "/messages?student=2")
+
+
+def test_homework_submit_and_feedback(app):
+    teacher, anna = login(app, "teacher"), login(app, "anna")
+    assign(teacher)
+    post(anna, "/homework/1/submit", answer="I went home.")
+    post(teacher, "/homework/1/review", grade="5", feedback="Great")
+    assert "Great" in page(anna, "/homework")
+    assert login(app, "boris").get("/homework/1/answer").status_code == 404
+
+
+def test_login_is_rate_limited(app):
+    client = app.test_client()
+    csrf = token(client, "/login")
+    codes = [client.post("/login", data={"csrf": csrf, "username": "anna", "password": "no"}).status_code
+             for _ in range(6)]
+    assert codes[-1] == 429
+
+
+def test_password_reset_signs_out_old_session(app):
+    teacher, anna = login(app, "teacher"), login(app, "anna")
+    post(teacher, "/students/2/password", password="newpassword1")
+    assert anna.get("/").status_code == 302
+
+
+def test_old_database_is_upgraded_without_losing_data(tmp_path):
+    import sqlite3
+    old = sqlite3.connect(tmp_path / "site.db")
+    old.executescript("""CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT, password_hash TEXT, role TEXT);
+        INSERT INTO users VALUES (1,'keep','x','tutor');""")
+    old.close()
+    create_app(tmp_path)
+    row = sqlite3.connect(tmp_path / "site.db").execute("SELECT username, tz FROM users").fetchone()
+    assert row == ("keep", "Europe/Moscow")

@@ -1,20 +1,29 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ g.user.lang if g.user else g.lang }}">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>English Lessons</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ t('English Lessons', 'Уроки английского') }}</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script defer src="{{ url_for('static', filename='app.js') }}"></script>
 <header>
-  <strong>English Lessons</strong>
-  {% if g.user %}
-  <form method="post" action="{{ url_for('logout') }}">
-    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
-    <button class="link">Log out / Выйти</button>
-  </form>
-  {% endif %}
+  <a class="brand" href="{{ url_for('home') }}">{{ t('Say it!', 'Скажи!') }}</a>
+  <div class="tools">
+    {% set other = 'en' if (g.user.lang if g.user else g.lang) == 'ru' else 'ru' %}
+    <form method="post" action="{{ url_for('language') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button class="quiet" name="lang" value="{{ other }}">{{ 'Русский' if other == 'ru' else 'English' }}</button></form>
+    {% if g.user %}<a href="{{ url_for('settings') }}">{{ t('Settings', 'Настройки') }}</a>{% endif %}
+  </div>
 </header>
 <main>
-  {% for message in get_flashed_messages() %}<p class="notice">{{ message }}</p>{% endfor %}
+  {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
   {% block content %}{% endblock %}
 </main>
+{% if g.user %}
+<nav aria-label="{{ t('Sections', 'Разделы') }}">
+  {% for endpoint, icon, en, ru in [('home','🏠','Home','Главная'),('lessons','📅','Lessons','Уроки'),('homework_list','📝','Tasks','Задания'),('quizzes','🎯','Quizzes','Тесты'),('words','🃏','Words','Слова'),('library','📚','Library','Материалы'),('messages','💬','Chat','Чат')] %}
+  <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>
+    <span aria-hidden="true">{{ icon }}</span>{{ t(en, ru) }}{% if endpoint == 'messages' and unread() %}<b>{{ unread() }}</b>{% endif %}</a>
+  {% endfor %}
+</nav>
+{% endif %}
 </html>

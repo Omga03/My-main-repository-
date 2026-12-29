@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, who, delete %}
+{% block content %}
+<h1>{{ t('Library', 'Материалы') }}</h1>
+{% if g.user.role == 'tutor' %}
+<details class="card"><summary>{{ t('Add a lesson material', 'Добавить материал') }}</summary>
+<form method="post" enctype="multipart/form-data">{{ csrf() }}{{ who(students, true) }}
+  <label>{{ t('Class name', 'Название курса') }} <input name="course" placeholder="{{ t('Travel English', 'Английский для поездок') }}"></label>
+  <label>{{ t('Title', 'Название') }} <input name="title" required></label>
+  <label>{{ t('Text', 'Текст') }} <textarea name="body" rows="4"></textarea></label>
+  <label>{{ t('Link (video, article)', 'Ссылка') }} <input type="url" name="link"></label>
+  <label>{{ t('Picture, audio, video or PDF, up to 10 MB', 'Картинка, аудио, видео или PDF до 10 МБ') }} <input type="file" name="file"></label>
+  <button>{{ t('Add', 'Добавить') }}</button></form></details>
+{% endif %}
+{% for course, items in courses.items() %}<h2>{{ course }}</h2>
+{% for m in items %}<article class="card"><h3>{{ m.title }}</h3>
+  {% if m.body %}<p class="pre">{{ m.body }}</p>{% endif %}
+  {% if m.stored %}{% set ext = '.' ~ m.stored.rsplit('.', 1)[1] %}{% set src = url_for('material_file', item_id=m.id) %}
+    {% if ext in IMAGE %}<img src="{{ src }}" alt="{{ m.title }}">
+    {% elif ext in VIDEO %}<video src="{{ src }}" controls playsinline></video>
+    {% elif ext in AUDIO %}<audio src="{{ src }}" controls></audio>
+    {% else %}<a href="{{ src }}">{{ m.name }}</a>{% endif %}{% endif %}
+  {% if m.link %}<p><a href="{{ m.link }}" target="_blank" rel="noopener noreferrer">{{ t('Open link', 'Открыть ссылку') }}</a></p>{% endif %}
+  {% if g.user.role == 'tutor' %}{{ delete(url_for('delete_material', item_id=m.id)) }}{% endif %}
+</article>{% endfor %}
+{% else %}<p class="empty">{{ t('The library is empty.', 'Здесь пока пусто.') }}</p>{% endfor %}
+{% endblock %}

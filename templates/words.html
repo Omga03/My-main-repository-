@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, who, say, delete %}
+{% block content %}
+<h1>{{ t('My words', 'Слова') }}</h1>
+{% if g.user.role == 'student' %}
+<section id="practice">
+{% if due %}{% set w = due[0] %}
+<p class="meta">{{ t('Left today', 'Осталось сегодня') }}: {{ due|length }}</p>
+<article class="card flash">
+  <p class="big">{{ w.english }} {{ say(w.english) }}</p>
+  <details><summary>{{ t('Show meaning', 'Показать перевод') }}</summary>
+    <p class="big">{{ w.russian }}</p>{% if w.example %}<p>{{ w.example }} {{ say(w.example) }}</p>{% endif %}
+    <form method="post" action="{{ url_for('review_word', item_id=w.id) }}" class="row">{{ csrf() }}
+      <button name="knew" value="0" class="quiet">{{ t('Again', 'Ещё раз') }}</button><button name="knew" value="1">{{ t('I knew it', 'Знаю') }}</button></form>
+  </details>
+</article>
+{% else %}<p class="empty">{{ t('No cards due today.', 'На сегодня всё.') }}</p>{% endif %}
+</section>
+{% endif %}
+<details class="card"><summary>{{ t('Add words', 'Добавить слова') }}</summary>
+<form method="post">{{ csrf() }}{% if g.user.role == 'tutor' %}{{ who(students, true) }}{% endif %}
+  <label>{{ t('One per line: English | Russian | example', 'По строке: английский | русский | пример') }}
+    <textarea name="list" rows="5" placeholder="journey | путешествие | It was a long journey." required></textarea></label>
+  <button>{{ t('Add words', 'Добавить') }}</button></form></details>
+{% for w in items %}<article class="card word"><div><strong>{{ w.english }}</strong> {{ say(w.english) }}<br>{{ w.russian }}
+  <p class="meta">{% if g.user.role == 'tutor' %}{{ w.username }}. {% endif %}{{ t('Strength', 'Уровень') }} {{ w.box }}/5</p></div>{{ delete(url_for('delete_word', item_id=w.id)) }}</article>{% endfor %}
+{% endblock %}

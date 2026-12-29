@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, who, delete %}
+{% block content %}
+<h1>{{ t('Homework', 'Домашние задания') }}</h1>
+{% if g.user.role == 'tutor' %}
+<details class="card"><summary>{{ t('Assign homework', 'Новое задание') }}</summary>
+<form method="post" enctype="multipart/form-data">{{ csrf() }}{{ who(students) }}
+  <label>{{ t('Title', 'Название') }} <input name="title" required></label>
+  <label>{{ t('Instructions', 'Инструкции') }} <textarea name="details" rows="3"></textarea></label>
+  <label>{{ t('Due date', 'Срок') }} <input type="date" name="due"></label>
+  <label>PDF <input type="file" name="pdf" accept="application/pdf"></label>
+  <button>{{ t('Assign', 'Отправить') }}</button>
+</form></details>
+{% endif %}
+{% for item in items %}
+<article class="card {{ 'done' if item.done }}">
+  <h3>{{ item.title }}</h3>
+  <p class="meta">{% if g.user.role == 'tutor' %}{{ item.username }}. {% endif %}{% if item.due %}{{ t('Due', 'Срок') }}: {{ item.due }}. {% endif %}<span class="tag">{{ t('Done', 'Готово') if item.done else t('To do', 'Сделать') }}</span></p>
+  {% if item.details %}<p class="pre">{{ item.details }}</p>{% endif %}
+  {% if item.pdf_stored %}<p><a href="{{ url_for('homework_pdf', item_id=item.id) }}">PDF: {{ item.pdf_name }}</a></p>{% endif %}
+  {% if item.answer %}<p class="pre bubble reply">{{ item.answer }}</p>{% endif %}
+  {% if item.answer_stored %}<p><a href="{{ url_for('homework_answer', item_id=item.id) }}">{{ t('Attached answer', 'Файл с ответом') }}: {{ item.answer_name }}</a></p>{% endif %}
+  {% if item.grade or item.feedback %}<div class="bubble hello"><strong>{{ item.grade }}</strong><p class="pre">{{ item.feedback }}</p></div>{% endif %}
+  {% if g.user.role == 'student' %}
+  <details><summary>{{ t('Send my answer', 'Отправить ответ') }}</summary>
+  <form method="post" action="{{ url_for('submit', item_id=item.id) }}" enctype="multipart/form-data">{{ csrf() }}
+    <label>{{ t('Answer', 'Ответ') }} <textarea name="answer" rows="4">{{ item.answer }}</textarea></label>
+    <label>{{ t('Photo, PDF or audio', 'Фото, PDF или аудио') }} <input type="file" name="file"></label>
+    <button>{{ t('Send', 'Отправить') }}</button></form></details>
+  <form method="post" action="{{ url_for('toggle', item_id=item.id) }}">{{ csrf() }}<button class="quiet">{{ t('Not done', 'Не готово') if item.done else t('Mark done', 'Выполнено') }}</button></form>
+  {% else %}
+  <details><summary>{{ t('Grade and comment', 'Оценка и отзыв') }}</summary>
+  <form method="post" action="{{ url_for('review', item_id=item.id) }}">{{ csrf() }}
+    <label>{{ t('Grade', 'Оценка') }} <input name="grade" maxlength="20" value="{{ item.grade }}"></label>
+    <label>{{ t('Comment', 'Комментарий') }} <textarea name="feedback">{{ item.feedback }}</textarea></label>
+    <button>{{ t('Save feedback', 'Сохранить') }}</button></form></details>
+  {{ delete(url_for('delete_homework', item_id=item.id)) }}
+  {% endif %}
+</article>
+{% else %}<p class="empty">{{ t('No homework yet', 'Заданий пока нет') }}</p>{% endfor %}
+{% endblock %}

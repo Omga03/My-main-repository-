@@ -2,6 +2,7 @@
 {% from "macros.html" import csrf, who, delete %}
 {% block content %}
 <h1>{{ t('Library', 'Материалы') }}</h1>
+<a class="card action" href="{{ url_for('books') }}">{{ t('Find textbooks', 'Найти учебники') }}</a>
 {% if g.user.role == 'tutor' %}
 <details class="card"><summary>{{ t('Add a lesson material', 'Добавить материал') }}</summary>
 <form method="post" enctype="multipart/form-data">{{ csrf() }}{{ who(students, true) }}

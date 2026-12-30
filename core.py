@@ -45,13 +45,21 @@ CREATE TABLE IF NOT EXISTS messages (
 CREATE TABLE IF NOT EXISTS activity (
   user_id INTEGER NOT NULL REFERENCES users(id), ref TEXT NOT NULL,
   day TEXT NOT NULL, points INTEGER NOT NULL, UNIQUE (user_id, ref));
+CREATE TABLE IF NOT EXISTS writings (
+  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), unit TEXT NOT NULL,
+  subject TEXT NOT NULL, body TEXT NOT NULL, words INTEGER NOT NULL, sent_utc TEXT NOT NULL,
+  grade TEXT NOT NULL DEFAULT '', feedback TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS unit_scores (
+  user_id INTEGER NOT NULL REFERENCES users(id), unit TEXT NOT NULL, best INTEGER NOT NULL,
+  total INTEGER NOT NULL, PRIMARY KEY (user_id, unit));
 CREATE TABLE IF NOT EXISTS failures (who TEXT NOT NULL, at TEXT NOT NULL);
 """
 
 # Columns added after the first version, so existing databases keep their data.
 NEW_COLUMNS = {
     "users": {"tz": "TEXT NOT NULL DEFAULT 'Europe/Moscow'",
-              "lang": "TEXT NOT NULL DEFAULT 'en'"},
+              "lang": "TEXT NOT NULL DEFAULT 'en'",
+              "track": "TEXT NOT NULL DEFAULT 'basics'"},
     "homework": {"answer": "TEXT NOT NULL DEFAULT ''", "answer_stored": "TEXT",
                  "answer_name": "TEXT", "feedback": "TEXT NOT NULL DEFAULT ''",
                  "grade": "TEXT NOT NULL DEFAULT ''"},

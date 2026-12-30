@@ -20,7 +20,7 @@
 </main>
 {% if g.user %}
 <nav aria-label="{{ t('Sections', 'Разделы') }}">
-  {% for endpoint, icon, en, ru in [('home','🏠','Home','Главная'),('lessons','📅','Lessons','Уроки'),('homework_list','📝','Tasks','Задания'),('quizzes','🎯','Quizzes','Тесты'),('words','🃏','Words','Слова'),('library','📚','Library','Материалы'),('messages','💬','Chat','Чат')] %}
+  {% for endpoint, icon, en, ru in [('home','🏠','Home','Главная'),('learn_home','🎓','Learn','Учёба'),('lessons','📅','Lessons','Уроки'),('homework_list','📝','Tasks','Задания'),('quizzes','🎯','Quizzes','Тесты'),('words','🃏','Words','Слова'),('library','📚','Library','Материалы'),('messages','💬','Chat','Чат')] %}
   <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>
     <span aria-hidden="true">{{ icon }}</span>{{ t(en, ru) }}{% if endpoint == 'messages' and unread() %}<b>{{ unread() }}</b>{% endif %}</a>
   {% endfor %}

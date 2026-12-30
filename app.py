@@ -9,7 +9,7 @@ from flask import Flask, abort, g, redirect, render_template, request, session, 
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import core
-from features import homework, learn, social
+from features import courses, homework, learn, social
 
 
 def create_app(data_dir=None):
@@ -53,7 +53,7 @@ def create_app(data_dir=None):
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "same-origin"
         response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; media-src 'self' blob:; img-src 'self' data:")
+            "default-src 'self'; media-src 'self' blob:; img-src 'self' data:; connect-src 'self' https://openlibrary.org")
         return response
 
     def csrf_token():
@@ -127,7 +127,7 @@ def create_app(data_dir=None):
             return redirect(url_for("settings"))
         return render_template("settings.html", zones=core.ZONES)
 
-    for module in (homework, learn, social):
+    for module in (homework, learn, social, courses):
         module.register(app)
 
     @app.cli.command("create-tutor")

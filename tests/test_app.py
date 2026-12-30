@@ -168,3 +168,28 @@ def test_old_database_is_upgraded_without_losing_data(tmp_path):
     create_app(tmp_path)
     row = sqlite3.connect(tmp_path / "site.db").execute("SELECT username, tz FROM users").fetchone()
     assert row == ("keep", "Europe/Moscow")
+
+
+def test_every_unit_is_valid_and_its_answers_pass(app):
+    from content import UNITS
+    from features.learn import parse_quiz
+    anna = login(app, "anna")
+    for uid, unit in UNITS.items():
+        answers = {f"q{i}": q["right"][0] for i, q in enumerate(parse_quiz(unit["quiz"]))}
+        total = len(answers)
+        text = post(anna, f"/learn/unit/{uid}", **answers).get_data(as_text=True)
+        assert f"{total}/{total}" in text, uid
+        page(anna, f"/learn/unit/{uid}/write")
+
+
+def test_course_switching_and_writing_review(app):
+    anna, teacher = login(app, "anna"), login(app, "teacher")
+    post(anna, "/learn/track", track="work")
+    assert "Polite requests" in page(anna, "/learn")
+    body = "Dear Sam,\n" + "please " * 50 + "\nBest regards,\nAnna"
+    post(anna, "/learn/unit/request/write", subject="Day off", body=body, action="send")
+    post(teacher, "/writing/1/review", grade="A", feedback="Lovely email")
+    assert "Lovely email" in page(anna, "/learn")
+    assert "Lovely email" not in page(login(app, "boris"), "/learn")
+    assert "Textbooks" in page(anna, "/books")
+    page(anna, "/learn/travel/test")

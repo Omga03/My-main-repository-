@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block content %}
+<h1>{{ t(*unit.title) }}</h1>
+<p class="bubble hello">{{ t(*unit.task) }}</p>
+<form method="post" class="card">{{ csrf() }}
+  {% if 'subject' in unit.checks %}<label>{{ t('Subject', 'Тема') }} <input name="subject" value="{{ subject }}"></label>{% endif %}
+  <label>{{ t('Your text', 'Ваш текст') }} <textarea name="body" rows="10" lang="en" data-draft="draft-{{ g.user.id }}-{{ unit.id }}" required>{{ body }}</textarea></label>
+  <p class="meta">{{ t('Words', 'Слов') }}: <span data-count>0</span> / {{ unit.words }}</p>
+  {% if checks %}<ul>{% for label, ok in checks %}<li>{{ '✅' if ok else '⬜' }} {{ label }}</li>{% endfor %}</ul>
+  <p class="meta">{{ t('These checks do not judge grammar. Your tutor does.', 'Это не проверка грамматики. Её проверит преподаватель.') }}</p>{% endif %}
+  <button name="action" value="check" class="quiet">{{ t('Check', 'Проверить') }}</button>
+  {% if g.user.role == 'student' %}<button name="action" value="send">{{ t('Send to tutor', 'Отправить') }}</button>{% endif %}
+</form>
+{% endblock %}

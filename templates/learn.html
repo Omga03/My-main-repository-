@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block content %}
+<h1>{{ t('Learn', 'Учёба') }}</h1>
+<form method="get" class="card"><label>{{ t('Course', 'Курс') }}
+  <select name="track">{% for key, c in courses.items() %}<option value="{{ key }}" {{ 'selected' if key == track }}>{{ t(*c.name) }}</option>{% endfor %}</select></label>
+  <button class="quiet">{{ t('Show course', 'Показать') }}</button></form>
+{% if track != g.user.track %}<form method="post" action="{{ url_for('set_track') }}">{{ csrf() }}<button name="track" value="{{ track }}">{{ t('Make this my course', 'Сделать моим курсом') }}</button></form>{% endif %}
+{% for u in courses[track].units %}
+<article class="card"><h3>{{ t(*u.title) }}</h3>
+  <p class="meta">{% if u.id in best %}{{ t('Best score', 'Лучший результат') }}: {{ best[u.id][0] }}/{{ best[u.id][1] }}. {% endif %}{% if u.id in written %}{{ t('Writing sent.', 'Текст отправлен.') }}{% endif %}</p>
+  <a class="button" href="{{ url_for('unit_page', uid=u.id) }}">{{ t('Practise', 'Упражнения') }}</a>
+  <a class="button quiet" href="{{ url_for('write', uid=u.id) }}">{{ t('Write', 'Письмо') }}</a></article>
+{% endfor %}
+<a class="card action" href="{{ url_for('course_test', track=track) }}">{{ t('Take the course test', 'Итоговый тест курса') }}</a>
+<a class="card action" href="{{ url_for('books') }}">{{ t('Find textbooks', 'Найти учебники') }}</a>
+{% if work %}<h2>{{ t('Writing', 'Тексты') }}</h2>
+{% for w in work %}<details class="card"><summary>{{ t(*units[w.unit].title) if w.unit in units else w.unit }}{% if g.user.role == 'tutor' %}, {{ w.username }}{% endif %}{% if w.grade %}: {{ w.grade }}{% endif %}</summary>
+  {% if w.subject %}<p><strong>{{ w.subject }}</strong></p>{% endif %}<p class="pre">{{ w.body }}</p><p class="meta">{{ w.sent_utc|local }}</p>
+  {% if w.feedback %}<p class="pre bubble hello">{{ w.feedback }}</p>{% endif %}
+  {% if g.user.role == 'tutor' %}<form method="post" action="{{ url_for('review_writing', item_id=w.id) }}">{{ csrf() }}
+    <label>{{ t('Grade', 'Оценка') }} <input name="grade" value="{{ w.grade }}" maxlength="20"></label>
+    <label>{{ t('Comment', 'Комментарий') }} <textarea name="feedback">{{ w.feedback }}</textarea></label><button>{{ t('Save feedback', 'Сохранить') }}</button></form>{% endif %}
+</details>{% endfor %}{% endif %}
+{% endblock %}

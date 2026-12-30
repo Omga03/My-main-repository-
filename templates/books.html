@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t('Textbooks', 'Учебники') }}</h1>
+<h2>{{ t('Free to read', 'Бесплатные') }}</h2>
+<a class="card action" href="https://openstax.org/books/writing-guide/pages/preface" target="_blank" rel="noopener noreferrer">OpenStax: Writing Guide with Handbook ({{ t('college', 'вуз') }})</a>
+<a class="card action" href="https://open.umn.edu/opentextbooks/textbooks/college-esl-writers-applied-grammar-and-composing-strategies-for-success" target="_blank" rel="noopener noreferrer">College ESL Writers: Applied Grammar and Composing Strategies ({{ t('college, for learners', 'вуз, для изучающих') }})</a>
+<h2>{{ t('Search the Open Library catalog', 'Поиск в каталоге Open Library') }}</h2>
+<p class="meta">{{ t('A catalog: many books can be found but not read online.', 'Это каталог: многие книги нельзя читать онлайн.') }}</p>
+<form class="card" data-finder data-none="{{ t('Nothing found. Try other words or an earlier year.', 'Ничего не найдено. Измените запрос или год.') }}" data-error="{{ t('Search failed. Try again later.', 'Ошибка поиска. Попробуйте позже.') }}">
+  <label>{{ t('Looking for', 'Что искать') }} <select name="q">
+    <option value="english grammar">{{ t('Grammar', 'Грамматика') }}</option>
+    <option value="english language textbook high school">{{ t('High school English', 'Школьный английский') }}</option>
+    <option value="college english composition">{{ t('College writing', 'Письмо для вуза') }}</option>
+    <option value="english as a second language textbook">{{ t('English for learners', 'Английский как иностранный') }}</option>
+    <option value="business english">{{ t('Business English', 'Деловой английский') }}</option></select></label>
+  <label>{{ t('First published since', 'Издано после') }} <input type="number" name="since" value="2020" min="1990"></label>
+  <button>{{ t('Search', 'Искать') }}</button>
+</form>
+<p data-status role="status"></p>
+<div data-results></div>
+{% endblock %}

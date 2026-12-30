@@ -43,3 +43,65 @@ if (record && window.MediaRecorder && navigator.mediaDevices) {
     record.textContent = record.dataset.stop;
   });
 }
+
+// Word-order questions: tap words to build the sentence.
+document.addEventListener("click", (e) => {
+  const chip = e.target.closest("[data-chip]");
+  const clear = e.target.closest("[data-clear]");
+  if (chip) {
+    const input = chip.closest("form").elements[chip.dataset.chip];
+    input.value = `${input.value} ${chip.textContent}`.trim();
+    chip.disabled = true;
+  }
+  if (clear) {
+    const field = clear.closest("fieldset");
+    field.querySelector("input").value = "";
+    field.querySelectorAll("[data-chip]").forEach((c) => { c.disabled = false; });
+  }
+});
+// Writing drafts: live word count, kept on this device.
+const draft = document.querySelector("[data-draft]");
+if (draft) {
+  const count = document.querySelector("[data-count]");
+  const update = () => { count.textContent = (draft.value.match(/[A-Za-z']+/g) || []).length; };
+  try { if (!draft.value) draft.value = localStorage.getItem(draft.dataset.draft) || ""; } catch {}
+  draft.addEventListener("input", () => {
+    update();
+    try { localStorage.setItem(draft.dataset.draft, draft.value); } catch {}
+  });
+  update();
+}
+// Textbook search in the Open Library catalog.
+const finder = document.querySelector("[data-finder]");
+if (finder) {
+  finder.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const list = document.querySelector("[data-results]");
+    const status = document.querySelector("[data-status]");
+    const since = Number(finder.elements.since.value);
+    const q = `${finder.elements.q.value} language:eng first_publish_year:[${since} TO ${new Date().getFullYear()}]`;
+    const params = new URLSearchParams({ q, sort: "new", limit: "15", fields: "key,title,author_name,first_publish_year" });
+    list.replaceChildren();
+    status.textContent = "…";
+    try {
+      const response = await fetch(`https://openlibrary.org/search.json?${params}`);
+      if (!response.ok) throw new Error(response.status);
+      const { docs } = await response.json();
+      status.textContent = docs.length ? "" : finder.dataset.none;
+      for (const book of docs) {
+        const card = document.createElement("article");
+        card.className = "card";
+        const link = document.createElement("a");
+        link.href = `https://openlibrary.org${book.key}`;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = book.title;
+        const meta = document.createElement("p");
+        meta.className = "meta";
+        meta.textContent = [book.author_name?.slice(0, 2).join(", "), book.first_publish_year].filter(Boolean).join(", ");
+        card.append(link, meta);
+        list.append(card);
+      }
+    } catch { status.textContent = finder.dataset.error; }
+  });
+}

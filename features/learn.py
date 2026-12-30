@@ -18,6 +18,11 @@ def parse_quiz(source):
         options = [x[1:].strip() for x in lines[1:] if x[0] in "*-"]
         right = [x[1:].strip() for x in lines[1:] if x[0] == "*"]
         typed = [x[1:].strip() for x in lines[1:] if x[0] == "="]
+        if lines[0].startswith("~") and len(lines) == 1:
+            sentence = lines[0][1:].strip()
+            questions.append({"q": "", "options": [], "right": [sentence],
+                              "chips": sorted(sentence.split(), key=str.lower)})
+            continue
         if typed and not options:
             questions.append({"q": lines[0], "options": [], "right": typed})
         elif len(right) == 1 and len(options) > 1:

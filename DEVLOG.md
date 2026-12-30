@@ -13,8 +13,23 @@ Big changes wait here until you say yes. Reply in chat with the number, for exam
 | 5 | AI speaking partner and writing feedback | Practice between lessons | A paid AI service; student text leaves the site | Waiting for you |
 | 6 | Lesson packages and payment tracking | See who has paid | Storing payment records (no card numbers) | Waiting for you |
 | 7 | Install as a phone app icon | Quicker to open | Small change, best after item 2 | Waiting for you |
+| 8 | AI grammar correction for writing tasks | Today's checks only look at length and layout | A paid AI service; student text leaves the site | Waiting for you |
+| 9 | Let you build your own courses in the site | Only the five built-in courses can be switched now | A new editor and database tables | Waiting for you |
 
 ## Changes
+
+### 2026-12-30: Courses, interactive tasks, textbook finder
+
+- New Learn tab with five courses to switch between, 15 units, and a test per course
+- Exercises: multiple choice, typed answer, put the words in order
+- A writing or email task for every unit, with word count, saved draft and basic checks
+- Tutor grades and comments on writing
+- Textbook page: two free open books, plus Open Library catalog search
+  (the search words go from the visitor's browser to openlibrary.org)
+- Lessons are original and short. No copyrighted textbook content was copied.
+  Please read through `content.py`, including the Russian text, before students see it.
+
+Not checked: live Open Library search (blocked here; tested with a stand-in reply).
 
 ### 2026-12-29: Big feature and design update
 

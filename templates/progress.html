@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}<h1>{{ t('My progress', 'Мой прогресс') }}</h1>
+<p class="bubble hello">{{ t('Level', 'Уровень') }} {{ me.level }}, {{ me.points }} {{ t('points', 'очков') }}</p>
+{% for name, how, have, need in badges %}<article class="card {{ 'earned' if have >= need }}"><h3>{{ t(*name) }}</h3><p class="meta">{{ t(*how) }}: {{ have }}/{{ need }}</p><progress max="{{ need }}" value="{{ have }}"></progress></article>{% endfor %}
+{% endblock %}

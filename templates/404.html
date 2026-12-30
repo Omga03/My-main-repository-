@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block content %}<div class="bubble hello"><h1>{{ t('Sorry, I did not catch that.', 'Простите, не расслышал.') }}</h1></div>
+<p>{{ t('This page does not exist.', 'Такой страницы нет.') }} <a href="{{ url_for('home') }}">{{ t('Go to the start page', 'На главную') }}</a></p>{% endblock %}

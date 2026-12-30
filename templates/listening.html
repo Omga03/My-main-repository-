@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, say %}
+{% block content %}<h1>{{ t('Listen and type', 'Диктант') }}</h1>
+<p class="meta">{{ n + 1 }} / {{ total }}</p>
+<p class="bubble hello">{{ say(item) }} {{ t('Press to listen', 'Нажмите и слушайте') }}</p>
+<form method="post" class="card">{{ csrf() }}<input type="hidden" name="n" value="{{ n }}">
+<label>{{ t('What did you hear?', 'Что вы услышали?') }} <input name="answer" lang="en" autocomplete="off" spellcheck="false" value="{{ answer or '' }}" required></label><button>{{ t('Check', 'Проверить') }}</button></form>
+{% if ok is not none %}<p class="bubble reply">{{ t('Correct!', 'Верно!') if ok else t('It was', 'Было сказано') ~ ': ' ~ item }}</p>{% endif %}
+<a class="button quiet" href="{{ url_for('listening', n=n + 1) }}">{{ t('Next sentence', 'Следующее') }}</a>
+{% endblock %}

@@ -1,29 +1,36 @@
+{% from "icons.html" import icon %}
 <!doctype html>
 <html lang="{{ g.user.lang if g.user else g.lang }}">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{{ t('English Lessons', 'Уроки английского') }}</title>
+<meta name="description" content="{{ t('English lessons with your own tutor, for Russian speakers.', 'Английский с личным преподавателем для говорящих по-русски.') }}">
+<title>{% block title %}{{ t('English lessons', 'Уроки английского') }}{% endblock %} | {{ t('Say it!', 'Скажи!') }}</title>
+<link rel="icon" href="{{ url_for('static', filename='icon.svg') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+<body class="{{ 'in' if g.user else 'out' }}">
+<a class="skip" href="#content">{{ t('Skip to content', 'К содержанию') }}</a>
 <header>
-  <a class="brand" href="{{ url_for('home') }}">{{ t('Say it!', 'Скажи!') }}</a>
+  <a class="brand" href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='icon.svg') }}" alt="" width="28" height="28">{{ t('Say it!', 'Скажи!') }}</a>
   <div class="tools">
     {% set other = 'en' if (g.user.lang if g.user else g.lang) == 'ru' else 'ru' %}
     <form method="post" action="{{ url_for('language') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
-      <button class="quiet" name="lang" value="{{ other }}">{{ 'Русский' if other == 'ru' else 'English' }}</button></form>
-    {% if g.user %}<a href="{{ url_for('settings') }}">{{ t('Settings', 'Настройки') }}</a>{% endif %}
+      <button class="quiet small" name="lang" value="{{ other }}">{{ 'Русский' if other == 'ru' else 'English' }}</button></form>
+    {% if not g.user %}<a class="button small" href="{{ url_for('login') }}">{{ t('Log in', 'Войти') }}</a>{% endif %}
   </div>
 </header>
-<main>
+{% if g.user %}
+<nav aria-label="{{ t('Sections', 'Разделы') }}">
+  {% for endpoint, name, en, ru, extra in [('home','home','Home','Главная',false),('learn_home','learn','Learn','Учёба',false),('homework_list','tasks','Tasks','Задания',false),('messages','chat','Chat','Чат',false),('practice','practise','Practise','Практика',true),('lessons','lessons','Lessons','Уроки',true),('words','words','Words','Слова',true),('quizzes','quizzes','Quizzes','Тесты',true),('library','library','Library','Материалы',true),('more','more','More','Ещё',false)] %}
+  <a href="{{ url_for(endpoint) }}" class="{{ 'extra' if extra }} {{ 'only-small' if endpoint == 'more' }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ icon(name) }}<span>{{ t(en, ru) }}</span>{% if endpoint == 'messages' and unread() %}<b>{{ unread() }}</b>{% endif %}</a>
+  {% endfor %}
+  <a class="extra" href="{{ url_for('settings') }}">{{ icon('settings') }}<span>{{ t('Settings', 'Настройки') }}</span></a>
+</nav>
+{% endif %}
+<main id="content">
   {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
   {% block content %}{% endblock %}
 </main>
-{% if g.user %}
-<nav aria-label="{{ t('Sections', 'Разделы') }}">
-  {% for endpoint, icon, en, ru in [('home','🏠','Home','Главная'),('learn_home','🎓','Learn','Учёба'),('lessons','📅','Lessons','Уроки'),('homework_list','📝','Tasks','Задания'),('quizzes','🎯','Quizzes','Тесты'),('words','🃏','Words','Слова'),('library','📚','Library','Материалы'),('messages','💬','Chat','Чат')] %}
-  <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>
-    <span aria-hidden="true">{{ icon }}</span>{{ t(en, ru) }}{% if endpoint == 'messages' and unread() %}<b>{{ unread() }}</b>{% endif %}</a>
-  {% endfor %}
-</nav>
-{% endif %}
+<footer><a href="{{ url_for('privacy') }}">{{ t('Privacy', 'Конфиденциальность') }}</a> <a href="{{ url_for('level_check') }}">{{ t('Level check', 'Проверить уровень') }}</a></footer>
+</body>
 </html>

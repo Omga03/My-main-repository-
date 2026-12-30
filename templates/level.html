@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block title %}{{ t('Level check', 'Проверка уровня') }}{% endblock %}
+{% block content %}
+<h1>{{ t('Check your level', 'Проверьте уровень') }}</h1>
+<p>{{ t('12 questions. Nothing is saved. It is a rough guide, not an exam.', '12 вопросов. Ничего не сохраняется. Это ориентир, а не экзамен.') }}</p>
+{% if result %}<div class="bubble hello"><p class="big">{{ result[0] }}/{{ result[1] }}</p><p>{{ t('Suggested course', 'Рекомендуемый курс') }}: <strong>{{ result[2] }}</strong></p></div>{% endif %}
+<form method="post">{{ csrf() }}
+{% for q in questions %}{% set i = loop.index0 %}<fieldset class="card"><legend>{{ q.q }}</legend>
+  {% for o in q.options %}<label class="choice"><input type="radio" name="q{{ i }}" value="{{ o }}" {{ 'checked' if request.form.get('q' ~ i) == o }}> {{ o }}</label>{% endfor %}</fieldset>{% endfor %}
+<button>{{ t('See my level', 'Узнать уровень') }}</button></form>
+{% endblock %}

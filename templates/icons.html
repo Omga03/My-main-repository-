@@ -1,0 +1,15 @@
+{% set paths = {
+ 'home':'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',
+ 'learn':'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5',
+ 'tasks':'M5 4h14v17H5zM9 4V2h6v2M8 11l2 2 5-5M8 17h8',
+ 'chat':'M4 4h16v12H10l-6 5z',
+ 'more':'M4 6h16M4 12h16M4 18h16',
+ 'practise':'M12 3a9 9 0 109 9M12 8a4 4 0 104 4M12 12l8-8',
+ 'lessons':'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',
+ 'words':'M7 3h13v14H7zM4 7v14h13',
+ 'quizzes':'M9 9a3 3 0 115 2c-1 1-2 1-2 3M12 18h.01M12 2a10 10 0 100 20 10 10 0 000-20',
+ 'library':'M4 4v16M9 4v16M13 5l5 15M4 20h6',
+ 'progress':'M4 20V10M10 20V4M16 20v-7M2 20h20',
+ 'settings':'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6',
+ 'sound':'M4 9v6h4l5 4V5L8 9zM16 9c2 2 2 4 0 6M19 6c4 4 4 8 0 12'} %}
+{% macro icon(name) %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ paths[name] }}"/></svg>{% endmacro %}

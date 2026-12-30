@@ -96,3 +96,86 @@ COURSES = {
 }
 
 UNITS = {u["id"]: u for c in COURSES.values() for u in c["units"]}
+
+# Four questions per band, easiest first.
+PLACEMENT = """I ___ from Russia.
+* am
+- is
+- are
+
+She ___ two cats.
+* has
+- have
+- having
+
+___ you speak English?
+* Do
+- Are
+- Is
+
+There is ___ orange on the table.
+* an
+- a
+- some
+
+We ___ to London last year.
+* went
+- have gone
+- go
+
+This test is ___ than the last one.
+* easier
+- more easy
+- easiest
+
+If it rains, we ___ at home.
+* will stay
+- would stay
+- stayed
+
+You ___ smoke here. It is forbidden.
+* mustn't
+- don't have to
+- needn't
+
+By the time we arrived, the film ___.
+* had started
+- has started
+- was starting
+
+I wish I ___ more time.
+* had
+- have
+- will have
+
+The report ___ by Friday.
+* must be finished
+- must finish
+- must have finish
+
+Hardly ___ sat down when the phone rang.
+* had I
+- I had
+- did I"""
+
+# English word, the Russian word it looks like, real meaning, trap meaning.
+FALSE_FRIENDS = [
+    ("magazine", "магазин", "журнал", "магазин"),
+    ("accurate", "аккуратный", "точный", "опрятный"),
+    ("decade", "декада", "десятилетие", "десять дней"),
+    ("fabric", "фабрика", "ткань", "фабрика"),
+    ("artist", "артист", "художник", "артист театра"),
+    ("data", "дата", "данные", "число, дата"),
+    ("list", "лист", "список", "лист бумаги"),
+    ("velvet", "вельвет", "бархат", "вельвет"),
+]
+
+DICTATION = ["I usually get up at seven.", "Could you help me with this, please?",
+             "The train leaves in twenty minutes.", "She has never been abroad.",
+             "What did you do last weekend?", "I would like a table for two.",
+             "If I have time, I will call you.", "They were watching a film when I arrived."]
+
+# Two similar words and the index (0 or 1) of the one that is spoken.
+SOUND_PAIRS = [("ship", "sheep", 1), ("bad", "bed", 0), ("wet", "vet", 1), ("think", "sink", 0),
+               ("live", "leave", 1), ("hat", "heart", 0), ("work", "walk", 0), ("cap", "cup", 1),
+               ("thin", "tin", 0), ("west", "vest", 1)]

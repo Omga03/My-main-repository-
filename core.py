@@ -52,6 +52,12 @@ CREATE TABLE IF NOT EXISTS writings (
 CREATE TABLE IF NOT EXISTS unit_scores (
   user_id INTEGER NOT NULL REFERENCES users(id), unit TEXT NOT NULL, best INTEGER NOT NULL,
   total INTEGER NOT NULL, PRIMARY KEY (user_id, unit));
+CREATE TABLE IF NOT EXISTS mistakes (
+  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), key TEXT NOT NULL,
+  data TEXT NOT NULL, misses INTEGER NOT NULL, fixed INTEGER NOT NULL, UNIQUE (user_id, key));
+CREATE TABLE IF NOT EXISTS letters (
+  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), body TEXT NOT NULL,
+  written TEXT NOT NULL, opens TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS failures (who TEXT NOT NULL, at TEXT NOT NULL);
 """
 
@@ -195,6 +201,12 @@ def send_upload(stored, name=None):
     return send_from_directory(data_dir() / "uploads", stored,
                                as_attachment=stored.endswith(".pdf"),
                                download_name=name or stored)
+
+
+def remove_uploads(*names):
+    for name in names:
+        if name:
+            (data_dir() / "uploads" / name).unlink(missing_ok=True)
 
 
 def safe_link(url):

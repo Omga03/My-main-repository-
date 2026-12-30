@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block content %}<h1>{{ t('Letter to future you', 'Письмо себе в будущее') }}</h1>
+<form method="post" class="card">{{ csrf() }}<label>{{ t('Write in English. What can you do now? What do you want to do in 3 months?', 'Пишите по-английски. Что вы уже умеете? Чего хотите через 3 месяца?') }}
+<textarea name="body" rows="7" lang="en" required></textarea></label><button>{{ t('Seal for 90 days', 'Запечатать на 90 дней') }}</button></form>
+{% for l in letters %}<article class="card"><p class="meta">{{ t('Written', 'Написано') }} {{ l.written }}</p>
+{% if l.opens <= today %}<p class="pre">{{ l.body }}</p>{% else %}<p>🔒 {{ t('Opens on', 'Откроется') }} {{ l.opens }}</p>{% endif %}</article>{% endfor %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ t('Privacy', 'Конфиденциальность') }}{% endblock %}
+{% block content %}
+<h1>{{ t('Privacy', 'Конфиденциальность') }}</h1>
+<h2>{{ t('What the site stores', 'Что хранится') }}</h2>
+<p>{{ t('Your username, a scrambled form of your password, time zone and language; lessons, homework, answers and uploaded files; messages and voice recordings; writing, scores, mistakes, word cards and letters to yourself. Failed logins are kept briefly, with the network address, to block guessing.', 'Логин, пароль в зашифрованном (хешированном) виде, часовой пояс и язык; уроки, задания, ответы и файлы; сообщения и голосовые; тексты, результаты, ошибки, карточки и письма себе. Неудачные входы недолго хранятся с сетевым адресом для защиты от подбора.') }}</p>
+<h2>{{ t('Who can see it', 'Кто это видит') }}</h2>
+<p>{{ t('Your tutor sees your work, messages and results. The site does not show your letters to yourself to the tutor, but whoever runs the server can technically access all stored data. Other students cannot see your private work.', 'Преподаватель видит ваши работы, сообщения и результаты. Письма себе сайт преподавателю не показывает, но владелец сервера технически имеет доступ ко всем данным. Другие ученики ваши работы не видят.') }}</p>
+<h2>{{ t('Cookies and other services', 'Cookie и другие сервисы') }}</h2>
+<p>{{ t('One cookie keeps you logged in and remembers your language. Writing drafts stay in your browser. No advertising or tracking. A textbook search sends your search words to openlibrary.org. Listen buttons use your device or browser voice.', 'Один cookie хранит вход и язык. Черновики остаются в браузере. Без рекламы и слежки. Поиск учебников отправляет запрос на openlibrary.org. Озвучка использует голос устройства или браузера.') }}</p>
+<p>{{ t('To have your data removed, ask your tutor.', 'Чтобы удалить ваши данные, обратитесь к преподавателю.') }}</p>
+{% endblock %}

@@ -1,4 +1,4 @@
-from flask import abort, g, redirect, render_template, request, url_for
+from flask import g, redirect, render_template, request, url_for
 
 import core
 
@@ -89,6 +89,7 @@ def register(app):
     @app.post("/homework/<int:item_id>/delete")
     @core.login_required("tutor")
     def delete_homework(item_id):
-        if not core.run("DELETE FROM homework WHERE id=?", item_id).rowcount:
-            abort(404)
+        row = own(item_id)
+        core.run("DELETE FROM homework WHERE id=?", row["id"])
+        core.remove_uploads(row["pdf_stored"], row["answer_stored"])
         return back()

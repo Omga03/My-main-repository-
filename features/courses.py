@@ -6,6 +6,7 @@ from flask import abort, g, redirect, render_template, request, url_for
 import core
 from content import COURSES, UNITS
 from features.learn import norm, parse_quiz
+from features.practice import record
 
 
 def check_writing(unit, subject, body):
@@ -68,6 +69,7 @@ def register(app):
         results = None
         if request.method == "POST":
             results = grade(questions)
+            record(questions, results)
             score = sum(ok for _, ok in results)
             core.run("INSERT INTO unit_scores VALUES (?,?,?,?) ON CONFLICT(user_id,unit) "
                      "DO UPDATE SET best=MAX(best,excluded.best), total=excluded.total",
@@ -82,6 +84,8 @@ def register(app):
         course = COURSES.get(track) or abort(404)
         questions = [q for u in course["units"] for q in parse_quiz(u["quiz"])]
         results = grade(questions) if request.method == "POST" else None
+        if results:
+            record(questions, results)
         if results and all(ok for _, ok in results):
             core.award(g.user["id"], f"course:{track}", 50)
         title = core.tr(*course["name"])

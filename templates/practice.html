@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}<h1>{{ t('Practise', 'Практика') }}</h1>
+{% if g.user.role == 'student' %}<a class="card action" href="{{ url_for('mistakes') }}"><h3>{{ t('My mistakes', 'Мои ошибки') }} ({{ waiting }})</h3>{{ t('Questions you missed come back until you get them right twice.', 'Ошибки возвращаются, пока не ответите верно дважды.') }}</a>{% endif %}
+<a class="card action" href="{{ url_for('false_friends') }}"><h3>{{ t('False friends', 'Ложные друзья переводчика') }}</h3>{{ t('A magazine is not a магазин.', 'Magazine — это не магазин.') }}</a>
+<a class="card action" href="{{ url_for('listening') }}"><h3>{{ t('Listen and type', 'Диктант') }}</h3>{{ t('Hear a sentence and write it.', 'Послушайте и напишите.') }}</a>
+<a class="card action" href="{{ url_for('sounds') }}"><h3>{{ t('Ship or sheep?', 'Ship или sheep?') }}</h3>{{ t('Train your ear on sounds Russian does not separate.', 'Тренируйте звуки, которые в русском не различаются.') }}</a>
+{% if g.user.role == 'student' %}<a class="card action" href="{{ url_for('letter') }}"><h3>{{ t('Letter to future you', 'Письмо себе в будущее') }}</h3>{{ t('Write in English today. Read it in 90 days and see the difference.', 'Напишите по-английски сегодня. Прочтите через 90 дней.') }}</a>
+<a class="card action" href="{{ url_for('my_progress') }}"><h3>{{ t('My progress', 'Мой прогресс') }}</h3></a>{% endif %}
+{% endblock %}

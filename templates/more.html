@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block content %}<h1>{{ t('More', 'Ещё') }}</h1>
+{% for endpoint, name, en, ru in [('practice','practise','Practise','Практика'),('lessons','lessons','Lessons','Уроки'),('words','words','Words','Слова'),('quizzes','quizzes','Quizzes','Тесты'),('library','library','Library','Материалы'),('my_progress','progress','My progress','Мой прогресс'),('settings','settings','Settings','Настройки')] %}
+{% if endpoint != 'my_progress' or g.user.role == 'student' %}<a class="row-link" href="{{ url_for(endpoint) }}">{{ icon(name) }}{{ t(en, ru) }}</a>{% endif %}{% endfor %}
+{% endblock %}

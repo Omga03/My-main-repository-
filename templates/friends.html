@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, say %}
+{% block content %}<h1>{{ t('False friends', 'Ложные друзья') }}</h1>
+<p>{{ t('These look like Russian words but mean something else. What do they mean?', 'Похожи на русские слова, но значат другое. Что они значат?') }}</p>
+<form method="post">{{ csrf() }}
+{% for item, options in cards %}{% set i = loop.index0 %}<fieldset class="card {% if results %}{{ 'right' if results[i][1] else 'wrong' }}{% endif %}"><legend lang="en">{{ item[0] }}</legend>{{ say(item[0]) }}
+{% for o in options %}<label class="choice"><input type="radio" name="q{{ i }}" value="{{ o }}" required {{ 'checked' if results and results[i][0] == o }}> {{ o }}</label>{% endfor %}
+{% if results %}<p class="meta">{{ item[0] }} = {{ item[2] }}. {{ t('Looks like', 'Похоже на') }} «{{ item[1] }}».</p>{% endif %}</fieldset>{% endfor %}
+<button>{{ t('Check answers', 'Проверить') }}</button></form>
+{% endblock %}

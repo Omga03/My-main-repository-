@@ -5,6 +5,7 @@ from flask import Response, abort, g, redirect, render_template, request, url_fo
 from werkzeug.security import generate_password_hash
 
 import core
+from content import COURSES
 
 LESSONS = "SELECT l.*, u.username FROM lessons l JOIN users u ON u.id=l.student_id "
 PHRASES = [("Could you say that again, please?", "Повторите, пожалуйста."),
@@ -23,8 +24,9 @@ def my_lessons(where="1", *args, limit=100):
 
 def register(app):
     @app.get("/")
-    @core.login_required()
     def home():
+        if not g.user:
+            return render_template("landing.html", courses=COURSES)
         recent = (core.now_utc() - timedelta(hours=2)).isoformat()
         upcoming = my_lessons("l.status='planned' AND l.starts_utc>?", recent, limit=3)
         todo = core.rows("SELECT h.*, u.username FROM homework h JOIN users u ON u.id=h.student_id "
@@ -34,6 +36,8 @@ def register(app):
         context = {"upcoming": upcoming, "todo": todo, "phrase": PHRASES[core.today().toordinal() % len(PHRASES)]}
         if core.is_tutor():
             context["students"] = [(s, core.progress(s["id"])) for s in core.students()]
+            context["trouble"] = core.rows("SELECT m.key, u.username, m.misses FROM mistakes m "
+                                           "JOIN users u ON u.id=m.user_id ORDER BY m.misses DESC, m.id DESC LIMIT 8")
         else:
             context["me"] = core.progress(g.user["id"])
             context["due_words"] = core.one("SELECT COUNT(*) n FROM words WHERE student_id=? AND due<=?",

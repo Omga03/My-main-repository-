@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>{{ t('Speak English you can actually use', 'Английский, которым вы будете пользоваться') }}</h1>
+    <p class="lead">{{ t('Lessons with your own tutor, and practice for the days in between.', 'Уроки с личным преподавателем и практика между ними.') }}</p>
+    <p><a class="button" href="{{ url_for('level_check') }}">{{ t('Check my level', 'Проверить уровень') }}</a> <a class="button quiet" href="{{ url_for('login') }}">{{ t('Log in', 'Войти') }}</a></p>
+  </div>
+  <div class="demo" data-demo data-right="{{ t('Yes! “I have lived here” links the past to now.', 'Да! “I have lived here” связывает прошлое с настоящим.') }}" data-wrong="{{ t('Not quite. With “since”, try the other one.', 'Не совсем. С “since” попробуйте другой вариант.') }}">
+    <p class="bubble hello big">How long have you been here?</p>
+    <p class="bubble reply big">I ___ here since May.</p>
+    <p class="row"><button class="quiet" data-pick="0">live</button><button class="quiet" data-pick="1">have lived</button></p>
+    <p data-verdict role="status">{{ t('Try it: pick an answer.', 'Попробуйте: выберите ответ.') }}</p>
+  </div>
+</section>
+<h2>{{ t('What you can work on', 'Чем можно заниматься') }}</h2>
+<dl class="list">
+  {% for key, c in courses.items() %}<div><dt>{{ t(*c.name) }}</dt><dd>{% for u in c.units %}{{ t(*u.title) }}{{ ', ' if not loop.last }}{% endfor %}</dd></div>{% endfor %}
+</dl>
+<h2>{{ t('How it works', 'Как это работает') }}</h2>
+<ol class="steps">
+  <li>{{ t('Your tutor creates your account.', 'Преподаватель создаёт ваш аккаунт.') }}</li>
+  <li>{{ t('You meet for lessons at times shown in your own time zone.', 'Уроки показываются в вашем часовом поясе.') }}</li>
+  <li>{{ t('Between lessons you practise, write and send voice messages.', 'Между уроками вы практикуетесь, пишете и шлёте голосовые.') }}</li>
+  <li>{{ t('Your tutor reads your work and replies.', 'Преподаватель читает ваши работы и отвечает.') }}</li>
+</ol>
+<h2>{{ t('Questions', 'Вопросы') }}</h2>
+{% for q, q_ru, a, a_ru in [
+ ('Can I sign up myself?','Можно зарегистрироваться самому?','No. Ask your tutor for an account.','Нет. Попросите аккаунт у преподавателя.'),
+ ('Does it work on a phone?','Работает ли на телефоне?','Yes, it is built for phone browsers.','Да, сайт сделан для браузера телефона.'),
+ ('Is the site in Russian?','Есть ли русский язык?','Yes. Use the button at the top to switch.','Да. Переключатель наверху.'),
+ ('Do I need to install anything?','Нужно что-то устанавливать?','No.','Нет.')] %}
+<details class="card"><summary>{{ t(q, q_ru) }}</summary><p>{{ t(a, a_ru) }}</p></details>
+{% endfor %}
+{% endblock %}

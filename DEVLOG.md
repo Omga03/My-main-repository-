@@ -15,8 +15,24 @@ Big changes wait here until you say yes. Reply in chat with the number, for exam
 | 7 | Install as a phone app icon | Quicker to open | Small change, best after item 2 | Waiting for you |
 | 8 | AI grammar correction for writing tasks | Today's checks only look at length and layout | A paid AI service; student text leaves the site | Waiting for you |
 | 9 | Let you build your own courses in the site | Only the five built-in courses can be switched now | A new editor and database tables | Waiting for you |
+| 10 | Put your name, photo, short bio and a contact button on the front page | An official site says who teaches | I need those details from you; they become public | Waiting for you |
+| 11 | Show lesson prices on the front page | Visitors will ask | Your prices and payment terms | Waiting for you |
+| 12 | Buy a domain name | Looks official | Yearly cost, after item 2 | Waiting for you |
 
 ## Changes
+
+### 2026-12-30: Public front page, practice tools, cleaner design
+
+- Front page with a try-it question, course list, how it works and common questions
+- Public level check (12 questions, nothing saved), privacy page, "not found" page
+- Practise section: mistake notebook, false friends, dictation, sound pairs, letter to future you
+- Progress page with badges; tutor sees what students get wrong
+- Drawn icons instead of emoji menu, five-tab phone menu, desktop menu, site icon
+- Fix: deleting homework or library items now removes their files
+- No reviews, student numbers or results are claimed anywhere
+
+Check before launch: the privacy text, and the Russian wording. The privacy text is a plain
+description, not legal advice. Not checked: how the listening voices sound on a real phone.
 
 ### 2026-12-30: Courses, interactive tasks, textbook finder
 
@@ -48,7 +64,7 @@ Not checked: live Open Library search (blocked here; tested with a stand-in repl
 - Tests went from 6 to 16
 
 Not checked: a real iPhone (tested in a phone-sized Chrome window only).
-Known limits: deleting an item leaves its uploaded file on disk. A voice clip recorded on
+Known limits: A voice clip recorded on
 some Android or desktop browsers may not play on older iPhones.
 
 ### 2026-12-29: First version

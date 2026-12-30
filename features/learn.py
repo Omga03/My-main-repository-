@@ -95,6 +95,8 @@ def register(app):
                 given = request.form.get(f"q{i}", "")
                 results.append((given, norm(given) in map(norm, question["right"])))
             score = sum(ok for _, ok in results)
+            from features.practice import record  # here to avoid a circular import
+            record(questions, results)
             if not core.is_tutor():
                 core.run("INSERT INTO attempts (quiz_id,user_id,score,total,day) VALUES (?,?,?,?,?)",
                          item_id, g.user["id"], score, len(questions), core.today().isoformat())
@@ -184,5 +186,7 @@ def register(app):
     @app.post("/library/<int:item_id>/delete")
     @core.login_required("tutor")
     def delete_material(item_id):
+        item = core.visible("materials", item_id)
         core.run("DELETE FROM materials WHERE id=?", item_id)
+        core.remove_uploads(item["stored"])
         return redirect(url_for("library"))

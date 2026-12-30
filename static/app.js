@@ -105,3 +105,10 @@ if (finder) {
     } catch { status.textContent = finder.dataset.error; }
   });
 }
+
+// Front page sample question.
+const demo = document.querySelector("[data-demo]");
+demo?.addEventListener("click", (e) => {
+  const pick = e.target.closest("[data-pick]");
+  if (pick) demo.querySelector("[data-verdict]").textContent = demo.dataset[pick.dataset.pick === "1" ? "right" : "wrong"];
+});

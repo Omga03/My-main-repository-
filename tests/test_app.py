@@ -40,7 +40,7 @@ def assign(client, content=b"%PDF-1.4 test", filename="lesson.pdf"):
 
 
 def test_requires_login(app):
-    assert app.test_client().get("/").status_code == 302
+    assert app.test_client().get("/homework").status_code == 302
 
 
 def test_wrong_password(app):
@@ -113,7 +113,7 @@ def test_quiz_is_graded_and_points_are_not_farmed(app):
     post(teacher, "/quizzes", title="Verbs", source="She ___.\n* goes\n- go\n\nPast of buy?\n= bought")
     for _ in range(2):
         assert "2/2" in post(anna, "/quizzes/1", q0="goes", q1=" Bought. ").get_data(as_text=True)
-    assert "⭐ 9<" in page(anna, "/")
+    assert "<strong>9</strong>" in page(anna, "/")
     assert "Check this question" in post(teacher, "/quizzes", title="x", source="No answers").get_data(as_text=True)
 
 
@@ -156,7 +156,7 @@ def test_login_is_rate_limited(app):
 def test_password_reset_signs_out_old_session(app):
     teacher, anna = login(app, "teacher"), login(app, "anna")
     post(teacher, "/students/2/password", password="newpassword1")
-    assert anna.get("/").status_code == 302
+    assert anna.get("/homework").status_code == 302
 
 
 def test_old_database_is_upgraded_without_losing_data(tmp_path):
@@ -193,3 +193,52 @@ def test_course_switching_and_writing_review(app):
     assert "Lovely email" not in page(login(app, "boris"), "/learn")
     assert "Textbooks" in page(anna, "/books")
     page(anna, "/learn/travel/test")
+
+
+def test_public_pages_need_no_account(app):
+    client = app.test_client()
+    for url in ("/", "/level-check", "/privacy", "/login"):
+        page(client, url)
+    assert client.get("/nope").status_code == 404
+    csrf = token(client, "/level-check")
+    text = client.post("/level-check", data={"csrf": csrf}).get_data(as_text=True)
+    assert "0/12" in text and "Grammar basics" in text
+
+
+def test_practice_pages(app):
+    from content import DICTATION, FALSE_FRIENDS
+    anna, teacher = login(app, "anna"), login(app, "teacher")
+    for url in ("/practice", "/more", "/progress", "/practice/mistakes", "/practice/false-friends",
+                "/practice/listening", "/practice/sounds?n=99", "/practice/letter"):
+        page(anna, url)
+    for url in ("/practice", "/more", "/practice/listening"):
+        page(teacher, url)
+    assert "Correct!" in post(anna, "/practice/listening", n="0", answer=DICTATION[0]).get_data(as_text=True)
+    assert "Correct!" in post(anna, "/practice/sounds", n="0", answer="sheep").get_data(as_text=True)
+    answers = {f"q{i}": item[2] for i, item in enumerate(FALSE_FRIENDS)}
+    assert "wrong" not in post(anna, "/practice/false-friends", **answers).get_data(as_text=True).split("<form")[-1]
+
+
+def test_mistakes_clear_after_two_right_answers(app):
+    anna = login(app, "anna")
+    post(anna, "/learn/unit/be", q0="are", q1="are", q2="I am very happy today")
+    assert "She ___ a doctor." in page(anna, "/practice/mistakes")
+    assert "She ___ a doctor." in page(login(app, "teacher"), "/")
+    for _ in range(2):
+        post(anna, "/practice/mistakes", id="1", q0="is")
+    assert "Nothing to fix" in page(anna, "/practice/mistakes")
+
+
+def test_letter_stays_sealed(app):
+    anna = login(app, "anna")
+    post(anna, "/practice/letter", body="secret wish")
+    assert "secret wish" not in page(anna, "/practice/letter")
+    assert "secret wish" not in page(login(app, "teacher"), "/")
+
+
+def test_deleting_homework_removes_its_file(app, tmp_path):
+    teacher = login(app, "teacher")
+    assign(teacher)
+    assert len(list((tmp_path / "uploads").iterdir())) == 1
+    post(teacher, "/homework/1/delete")
+    assert not list((tmp_path / "uploads").iterdir())

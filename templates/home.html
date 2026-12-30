@@ -4,8 +4,8 @@
 <div class="bubble hello"><h1>{{ t('Hi', 'Привет') }}, {{ g.user.username }}!</h1></div>
 {% if me %}
 <section class="card stats">
-  <div><strong>🔥 {{ me.streak }}</strong>{{ t('day streak', 'дней подряд') }}</div>
-  <div><strong>⭐ {{ me.points }}</strong>{{ t('points', 'очков') }}</div>
+  <div><strong>{{ me.streak }}</strong>{{ t('day streak', 'дней подряд') }}</div>
+  <div><strong>{{ me.points }}</strong>{{ t('points', 'очков') }}</div>
   <div><strong>{{ me.level }}</strong>{{ t('level', 'уровень') }}</div>
   <progress max="100" value="{{ me.into }}">{{ me.into }}</progress>
   <ol class="week">{% for day, on in me.week %}<li class="{{ 'on' if on }}">{{ day }}</li>{% endfor %}</ol>
@@ -24,10 +24,12 @@
 <h2>{{ t('Waiting for your feedback', 'Ждут проверки') if g.user.role == 'tutor' else t('To do', 'Сделать') }}</h2>
 {% for h in todo %}<a class="card action" href="{{ url_for('homework_list') }}">{{ h.title }}{% if g.user.role == 'tutor' %}, {{ h.username }}{% endif %}</a>
 {% else %}<p class="empty">{{ t('All caught up.', 'Всё сделано.') }}</p>{% endfor %}
+{% if trouble %}<h2>{{ t('What students get wrong', 'Где ошибаются ученики') }}</h2>
+<ul class="card">{% for m in trouble %}<li>{{ m.key }} ({{ m.username }}, ×{{ m.misses }})</li>{% endfor %}</ul>{% endif %}
 {% if g.user.role == 'tutor' %}
 <h2>{{ t('Students', 'Ученики') }}</h2>
 {% for s, p in students %}
-<details class="card"><summary>{{ s.username }}: 🔥 {{ p.streak }}, ⭐ {{ p.points }}</summary>
+<details class="card"><summary>{{ s.username }}: {{ t('streak', 'серия') }} {{ p.streak }}, {{ t('points', 'очки') }} {{ p.points }}</summary>
   <p>{{ s.tz }}</p>
   <form method="post" action="{{ url_for('reset_password', student_id=s.id) }}">{{ csrf() }}
     <label>{{ t('New password', 'Новый пароль') }} <input name="password" minlength="8" required autocomplete="off"></label><button>{{ t('Reset password', 'Сбросить пароль') }}</button></form>

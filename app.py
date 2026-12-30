@@ -9,7 +9,7 @@ from flask import Flask, abort, g, redirect, render_template, request, session, 
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import core
-from features import courses, homework, learn, practice, site, social
+from features import courses, homework, learn, practice, site, social, studio
 
 
 def create_app(data_dir=None):
@@ -132,7 +132,7 @@ def create_app(data_dir=None):
     def more():
         return render_template("more.html")
 
-    for module in (homework, learn, social, courses, practice, site):
+    for module in (homework, learn, social, courses, practice, site, studio):
         module.register(app)
 
     @app.cli.command("create-tutor")

@@ -1,4 +1,5 @@
 """Quizzes, flashcards and the lesson library."""
+import re
 from datetime import timedelta
 
 from flask import abort, g, redirect, render_template, request, url_for
@@ -12,8 +13,13 @@ def parse_quiz(source):
     """Blocks split by blank lines: question, then '* right', '- wrong' or '= typed answer'."""
     questions = []
     for block in source.replace("\r", "").split("\n\n"):
-        lines = [x.strip() for x in block.split("\n") if x.strip()]
+        lines = [x.strip() for x in block.split("\n") if x.strip() and not x.strip().startswith("```")]
         if not lines:
+            continue
+        lines[0] = re.sub(r"^\d+[.)]\s+", "", lines[0])
+        if lines[0].startswith(">") and len(lines) == 1 and lines[0][1:].strip():
+            sentence = lines[0][1:].strip()
+            questions.append({"q": "", "options": [], "right": [sentence], "listen": sentence})
             continue
         options = [x[1:].strip() for x in lines[1:] if x[0] in "*-"]
         right = [x[1:].strip() for x in lines[1:] if x[0] == "*"]
@@ -35,7 +41,8 @@ def parse_quiz(source):
 
 
 def norm(text):
-    return " ".join(text.lower().replace("’", "'").strip(" .!?").split())
+    text = re.sub('[,;:"“”]', " ", text.lower().replace("’", "'"))
+    return " ".join(text.strip(" .!?").split())
 
 
 def audience():
@@ -60,19 +67,28 @@ def register(app):
     @app.route("/quizzes", methods=["GET", "POST"])
     @core.login_required()
     def quizzes():
-        draft = {}
+        draft, preview = {}, None
         if request.method == "POST":
             if not core.is_tutor():
                 abort(403)
             draft = request.form
             title, source = draft.get("title", "").strip(), draft.get("source", "")
+            upload = request.files.get("file")
+            if upload and upload.filename:
+                source = upload.read(100_000).decode("utf-8-sig", errors="replace")
+                title = title or upload.filename.rsplit(".", 1)[0]
+                draft = {"title": title, "source": source}
             try:
-                parse_quiz(source)
+                questions = parse_quiz(source)
                 if not title:
                     raise ValueError("title")
             except ValueError as error:
                 core.say(f"Check this question: {error}", f"Проверьте вопрос: {error}")
             else:
+                if request.form.get("action") == "preview":
+                    preview, draft = questions, {"title": title, "source": source}
+                    return render_template("quizzes.html", items=mine("quizzes"), attempts=[],
+                                           students=core.students(), draft=draft, preview=preview)
                 core.run("INSERT INTO quizzes (student_id,title,source) VALUES (?,?,?)",
                          audience(), title, source)
                 core.say("Quiz published.", "Тест опубликован.")
@@ -81,7 +97,7 @@ def register(app):
                              "JOIN quizzes q ON q.id=a.quiz_id WHERE ? OR a.user_id=? ORDER BY a.id DESC LIMIT 20",
                              core.is_tutor(), g.user["id"])
         return render_template("quizzes.html", items=mine("quizzes"), attempts=attempts,
-                               students=core.students(), draft=draft)
+                               students=core.students(), draft=draft, preview=preview)
 
     @app.route("/quizzes/<int:item_id>", methods=["GET", "POST"])
     @core.login_required()

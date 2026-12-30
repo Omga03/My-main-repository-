@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}<h1>{{ t('Level drills', 'Тренировки по уровням') }}</h1>
+<p class="row">{% for key, name in levels %}<a class="button small {{ '' if key == level else 'quiet' }}" href="{{ url_for('drills', level=key) }}">{{ key|upper }}</a>{% endfor %}</p>
+<p>{% for key, name in levels if key == level %}{{ t(*name) }}{% endfor %}: {{ done }} / 100</p><progress max="100" value="{{ done }}"></progress>
+{% if upcoming %}<p><a class="button" href="{{ url_for('take_drill', level=level, number=upcoming) }}">{{ t('Start drill', 'Начать тренировку') }} {{ upcoming }}</a></p>{% endif %}
+{% for group in numbers|batch(20) %}<details class="card" {{ 'open' if loop.first }}><summary>{{ group[0][0] }}–{{ group[-1][0] }}</summary>
+{% for n, name, score in group %}<a class="row-link" href="{{ url_for('take_drill', level=level, number=n) }}">{{ n }}. {{ t(*name) }}{% if score is not none %} <span class="tag">{{ score }}/10</span>{% endif %}</a>{% endfor %}</details>{% endfor %}
+{% endblock %}

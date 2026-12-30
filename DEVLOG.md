@@ -18,8 +18,27 @@ Big changes wait here until you say yes. Reply in chat with the number, for exam
 | 10 | Put your name, photo, short bio and a contact button on the front page | An official site says who teaches | I need those details from you; they become public | Waiting for you |
 | 11 | Show lesson prices on the front page | Visitors will ask | Your prices and payment terms | Waiting for you |
 | 12 | Buy a domain name | Looks official | Yearly cost, after item 2 | Waiting for you |
+| 13 | A teacher reviews the 500 auto-built drills, or we hand-write more varied ones | They repeat the same sentence patterns | Your time, or a paid AI service | Waiting for you |
+| 14 | Make ChatGPT-style lessons inside the site | No copy and paste | A paid AI service | Waiting for you |
+| 15 | Video built into the page, with no outside sign-in | Smoother calls | A paid video service (for example 8x8 JaaS) | Waiting for you |
+| 16 | Phone notifications for new messages and calls | Students may miss an invite | Best after item 2 | Waiting for you |
+| 17 | Vocabulary and reading drills per level | Today's drills are grammar only | New original content to write and check | Waiting for you |
 
 ## Changes
+
+### 2026-12-30: Level drills, lesson builder, video calls
+
+- 500 drills: levels A1, A2, B1, B2, C1 with 100 each, 10 questions per drill
+  (choice, fill in the blank, word order, listen and type). Grammar only, built
+  automatically from sentence patterns, not individually hand-written.
+- Tutor chooses which drill levels each student can open
+- Lesson builder: instructions to copy into ChatGPT, paste or .txt upload, preview,
+  new listen-and-type question type
+- Video calls: a private room per student and one class room on meet.jit.si (opens in a new tab;
+  you asked for this early build). Invite a student from chat.
+- Chat now updates by itself
+
+Not checked: a real video call, and whether meet.jit.si works from your students' location.
 
 ### 2026-12-30: Public front page, practice tools, cleaner design
 

@@ -242,3 +242,54 @@ def test_deleting_homework_removes_its_file(app, tmp_path):
     assert len(list((tmp_path / "uploads").iterdir())) == 1
     post(teacher, "/homework/1/delete")
     assert not list((tmp_path / "uploads").iterdir())
+
+
+def test_all_500_drills_are_well_formed():
+    from drills import LEVELS, drill
+    from features.learn import norm
+    seen = set()
+    for level in LEVELS:
+        for number in range(1, 101):
+            questions = drill(level, number)
+            assert len(questions) == 10, (level, number)
+            assert questions == drill(level, number)
+            for q in questions:
+                assert q["right"] and "___" not in q["right"][0]
+                if q["options"]:
+                    matches = [o for o in q["options"] if norm(o) == norm(q["right"][0])]
+                    assert len(matches) == 1 and len(set(q["options"])) == len(q["options"]) >= 3, q
+            seen.add(str(questions))
+    assert len(seen) == 500
+
+
+def test_drill_scoring_and_level_lock(app):
+    from drills import drill
+    anna, teacher = login(app, "anna"), login(app, "teacher")
+    answers = {f"q{i}": q["right"][0] for i, q in enumerate(drill("b1", 3))}
+    assert "10/10" in post(anna, "/drills/b1/3", **answers).get_data(as_text=True)
+    post(teacher, "/students/2/levels", level="a1")
+    assert anna.get("/drills/b1/3").status_code == 403
+    assert "A1 Beginner" in page(anna, "/drills?level=c1")
+    assert anna.get("/drills/a1/101").status_code == 404
+
+
+def test_chatgpt_lesson_preview_and_upload(app):
+    teacher = login(app, "teacher")
+    source = "```\n1. Capital?\n* Yes\n- No\n\nShe ___.\n= works\n\n> Nice to meet you.\n```"
+    preview = post(teacher, "/quizzes", title="GPT", source=source, action="preview").get_data(as_text=True)
+    assert "Nice to meet you." in preview and "No quizzes yet" in preview
+    teacher.post("/quizzes", data={"csrf": token(teacher), "file": (io.BytesIO(source.encode()), "food.txt")})
+    anna = login(app, "anna")
+    assert "food" in page(anna, "/quizzes")
+    assert "3/3" in post(anna, "/quizzes/1", q0="Yes", q1="works", q2="nice to meet you").get_data(as_text=True)
+
+
+def test_call_rooms_are_private_and_invite_reaches_chat(app):
+    teacher, anna, boris = login(app, "teacher"), login(app, "anna"), login(app, "boris")
+    import re
+    rooms = [set(re.findall(r"SayIt-\w+", page(c, "/calls"))) for c in (anna, boris)]
+    assert len(rooms[0] & rooms[1]) == 1  # only the class room is shared
+    post(teacher, "/calls/invite/2")
+    assert "Join me on a video call" in page(anna, "/messages")
+    assert anna.get("/messages/latest?student=3").get_json()["latest"] == 1
+    assert boris.get("/messages/latest").get_json()["latest"] == 0

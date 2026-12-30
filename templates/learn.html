@@ -2,6 +2,7 @@
 {% from "macros.html" import csrf %}
 {% block content %}
 <h1>{{ t('Learn', 'Учёба') }}</h1>
+<a class="card action" href="{{ url_for('drills') }}"><h3>{{ t('Level drills, A1 to C1', 'Тренировки A1–C1') }}</h3>{{ t('100 short drills at each level.', '100 коротких тренировок на каждом уровне.') }}</a>
 <form method="get" class="card"><label>{{ t('Course', 'Курс') }}
   <select name="track">{% for key, c in courses.items() %}<option value="{{ key }}" {{ 'selected' if key == track }}>{{ t(*c.name) }}</option>{% endfor %}</select></label>
   <button class="quiet">{{ t('Show course', 'Показать') }}</button></form>

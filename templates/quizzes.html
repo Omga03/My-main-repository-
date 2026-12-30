@@ -3,12 +3,22 @@
 {% block content %}
 <h1>{{ t('Quizzes', 'Тесты') }}</h1>
 {% if g.user.role == 'tutor' %}
-<details class="card" {{ 'open' if draft }}><summary>{{ t('Make a quiz', 'Создать тест') }}</summary>
-<p>{{ t('Blank line between questions. * marks the right choice, - a wrong one, = a typed answer.', 'Пустая строка между вопросами. * верный вариант, - неверный, = ответ вводом.') }}</p>
-<form method="post">{{ csrf() }}{{ who(students, true) }}
-  <label>{{ t('Title', 'Название') }} <input name="title" value="{{ draft.get('title','') }}" required></label>
-  <label>{{ t('Questions', 'Вопросы') }} <textarea name="source" rows="9" required placeholder="She ___ to school.&#10;* goes&#10;- go&#10;&#10;Past of 'buy'?&#10;= bought">{{ draft.get('source','') }}</textarea></label>
-  <button>{{ t('Publish quiz', 'Опубликовать') }}</button>
+<details class="card" {{ 'open' if draft or preview }}><summary>{{ t('Make a quiz', 'Создать тест') }}</summary>
+<p>{{ t('1. Copy the instructions into ChatGPT and add your topic. 2. Paste its answer below, or upload it as a .txt file. 3. Preview, check every answer, publish.', '1. Скопируйте инструкцию в ChatGPT и добавьте тему. 2. Вставьте ответ ниже или загрузите .txt. 3. Проверьте каждый ответ и опубликуйте.') }}</p>
+<textarea id="prompt" rows="4" readonly>Write an English lesson quiz about [TOPIC] for level [LEVEL]. Output plain text only, no headings, numbering or explanations. Put one blank line between questions. Use a mix of these four formats:
+Multiple choice: the question on one line, then one correct option starting with * and two wrong options starting with -
+Fill in the blank: a sentence with ___ on one line, then the answer starting with = (add more = lines for other correct answers)
+Put in order: one line starting with ~ followed by the correct sentence
+Listen and type: one line starting with > followed by the sentence to be read aloud</textarea>
+<button type="button" class="quiet" data-copy="prompt">{{ t('Copy instructions', 'Скопировать инструкцию') }}</button>
+<p class="row">{% for label, sample in [(t('+ Multiple choice','+ Выбор'), 'Question?\n* right\n- wrong\n- wrong'), (t('+ Fill in the blank','+ Пропуск'), 'She ___ here.\n= works'), (t('+ Word order','+ Порядок слов'), '~ I like my job'), (t('+ Listen and type','+ Диктант'), '> Nice to meet you.')] %}<button type="button" class="quiet small" data-insert="{{ sample }}">{{ label }}</button>{% endfor %}</p>
+<form method="post" enctype="multipart/form-data">{{ csrf() }}{{ who(students, true) }}
+  <label>{{ t('Title', 'Название') }} <input name="title" value="{{ draft.get('title','') }}"></label>
+  <label>{{ t('Questions', 'Вопросы') }} <textarea name="source" rows="10">{{ draft.get('source','') }}</textarea></label>
+  <label>{{ t('Or upload a .txt file', 'Или загрузите .txt') }} <input type="file" name="file" accept=".txt,text/plain"></label>
+  <button name="action" value="preview" class="quiet">{{ t('Preview', 'Просмотр') }}</button>
+  <button name="action" value="publish">{{ t('Publish quiz', 'Опубликовать') }}</button>
+{% if preview %}<h3>{{ t('Preview', 'Просмотр') }}</h3><ol>{% for p in preview %}<li>{{ p.q or (t('Listen','Диктант') if p.listen else t('Word order','Порядок слов')) }} <strong>{{ p.right|join(' / ') }}</strong></li>{% endfor %}</ol>{% endif %}
 </form></details>
 {% endif %}
 {% for q in items %}<article class="card"><h3><a href="{{ url_for('take_quiz', item_id=q.id) }}">{{ q.title }}</a></h3>

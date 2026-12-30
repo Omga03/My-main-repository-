@@ -65,7 +65,8 @@ CREATE TABLE IF NOT EXISTS failures (who TEXT NOT NULL, at TEXT NOT NULL);
 NEW_COLUMNS = {
     "users": {"tz": "TEXT NOT NULL DEFAULT 'Europe/Moscow'",
               "lang": "TEXT NOT NULL DEFAULT 'en'",
-              "track": "TEXT NOT NULL DEFAULT 'basics'"},
+              "track": "TEXT NOT NULL DEFAULT 'basics'",
+              "levels": "TEXT NOT NULL DEFAULT ''"},
     "homework": {"answer": "TEXT NOT NULL DEFAULT ''", "answer_stored": "TEXT",
                  "answer_name": "TEXT", "feedback": "TEXT NOT NULL DEFAULT ''",
                  "grade": "TEXT NOT NULL DEFAULT ''"},

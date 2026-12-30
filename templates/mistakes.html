@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% from "macros.html" import csrf %}
+{% from "macros.html" import csrf, say %}
 {% block content %}<h1>{{ t('My mistakes', 'Мои ошибки') }}</h1>
 {% if feedback %}<p class="bubble {{ 'hello' if feedback[0] else 'reply' }}">{{ t('Right!', 'Верно!') if feedback[0] else t('Right answer', 'Правильно') ~ ': ' ~ feedback[1] }}</p>{% endif %}
 {% if current %}{% set q = current[1] %}<p class="meta">{{ t('In the notebook', 'В тетради') }}: {{ left }}</p>
 <form method="post">{{ csrf() }}<input type="hidden" name="id" value="{{ current[0] }}">
-<fieldset class="card"><legend>{{ q.q or t('Put the words in order', 'Составьте предложение') }}</legend>
+<fieldset class="card"><legend>{{ q.q or (t('Listen and type', 'Послушайте и напишите') if q.listen else t('Put the words in order', 'Составьте предложение')) }}</legend>{% if q.listen %}{{ say(q.listen) }}{% endif %}
 {% if q.chips %}<p class="chips">{% for w in q.chips %}<button type="button" class="quiet" data-chip="q0">{{ w }}</button>{% endfor %}<button type="button" class="danger" data-clear="q0">{{ t('Clear', 'Стереть') }}</button></p>{% endif %}
 {% for o in q.options %}<label class="choice"><input type="radio" name="q0" value="{{ o }}" required> {{ o }}</label>{% else %}<input name="q0" autocomplete="off" autocapitalize="none" required aria-label="{{ t('Your answer', 'Ваш ответ') }}">{% endfor %}</fieldset>
 <button>{{ t('Check', 'Проверить') }}</button></form>

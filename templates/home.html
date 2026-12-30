@@ -16,6 +16,7 @@
   <h2>{{ t('Phrase of the day', 'Фраза дня') }}</h2>
   <p class="big">{{ phrase[0] }} {{ say(phrase[0]) }}</p><p>{{ phrase[1] }}</p>
 </section>
+<a class="card action" href="{{ url_for('calls') }}">{{ t('Video calls', 'Видеозвонки') }}</a>
 <h2>{{ t('Next lessons', 'Ближайшие уроки') }}</h2>
 {% for l in upcoming %}
 <article class="card"><h3>{{ l.topic }}</h3><p>{{ l.starts_utc|local }}{% if g.user.role == 'tutor' %}, {{ l.username }}{% endif %}</p>
@@ -31,6 +32,8 @@
 {% for s, p in students %}
 <details class="card"><summary>{{ s.username }}: {{ t('streak', 'серия') }} {{ p.streak }}, {{ t('points', 'очки') }} {{ p.points }}</summary>
   <p>{{ s.tz }}</p>
+  <form method="post" action="{{ url_for('set_levels', student_id=s.id) }}">{{ csrf() }}<p>{{ t('Drill levels this student can open', 'Доступные уровни тренировок') }}</p>
+    {% for x in ['a1','a2','b1','b2','c1'] %}<label class="choice"><input type="checkbox" name="level" value="{{ x }}" {{ 'checked' if not s.levels or x in s.levels }}> {{ x|upper }}</label>{% endfor %}<button class="quiet">{{ t('Save levels', 'Сохранить уровни') }}</button></form>
   <form method="post" action="{{ url_for('reset_password', student_id=s.id) }}">{{ csrf() }}
     <label>{{ t('New password', 'Новый пароль') }} <input name="password" minlength="8" required autocomplete="off"></label><button>{{ t('Reset password', 'Сбросить пароль') }}</button></form>
 </details>

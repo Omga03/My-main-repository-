@@ -112,3 +112,37 @@ demo?.addEventListener("click", (e) => {
   const pick = e.target.closest("[data-pick]");
   if (pick) demo.querySelector("[data-verdict]").textContent = demo.dataset[pick.dataset.pick === "1" ? "right" : "wrong"];
 });
+
+// Lesson builder helpers.
+document.addEventListener("click", (e) => {
+  const insert = e.target.closest("[data-insert]");
+  if (insert) {
+    const box = document.querySelector("[name=source]");
+    box.value = `${box.value.trim()}\n\n${insert.dataset.insert}`.trim();
+    box.focus();
+  }
+  const copy = e.target.closest("[data-copy]");
+  if (copy) {
+    const source = document.getElementById(copy.dataset.copy);
+    source.select();
+    navigator.clipboard?.writeText(source.value).catch(() => {});
+  }
+});
+// Chat: check for new messages without losing anything being written.
+const live = document.querySelector("[data-live]");
+if (live) {
+  const button = document.querySelector("[data-new]");
+  button.addEventListener("click", () => location.reload());
+  setInterval(async () => {
+    if (document.hidden) return;
+    try {
+      const { latest } = await (await fetch(live.dataset.live)).json();
+      if (latest <= Number(live.dataset.last)) return;
+      const form = document.querySelector("form[enctype]");
+      const busy = form.elements.body.value || form.elements.audio.files.length
+        || [...document.querySelectorAll("audio")].some((a) => !a.paused);
+      if (busy) button.hidden = false;
+      else location.reload();
+    } catch { /* offline: try again later */ }
+  }, 10000);
+}

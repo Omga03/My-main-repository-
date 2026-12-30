@@ -14,6 +14,7 @@ from flask import (
 )
 
 import core
+import notify
 from drills import LEVELS, PER_LEVEL, drill, topic
 from features.courses import grade
 from features.practice import record
@@ -74,7 +75,8 @@ def register(app):
         title = f"{level.upper()} {number}: {core.tr(*topic(level, number))}"
         next_url = url_for("take_drill", level=level, number=number + 1) if number < PER_LEVEL else None
         return render_template("quiz.html", quiz={"title": title}, questions=questions, results=results,
-                               next_url=next_url)
+                               next_url=next_url,
+                               report_url=url_for("report", level=level, number=number))
 
     @app.post("/students/<int:student_id>/levels")
     @core.login_required("tutor")
@@ -102,6 +104,8 @@ def register(app):
             abort(404)
         core.run("INSERT INTO messages (student_id,sender_id,body,sent_utc) VALUES (?,?,?,?)",
                  student_id, g.user["id"], "[call]", core.now_utc().isoformat())
+        notify.send(core.student_or_none(student_id), "Video call / Видеозвонок",
+                    "Your tutor invites you to a call. / Преподаватель приглашает на звонок.")
         core.say("Invitation sent in chat.", "Приглашение отправлено в чат.")
         return redirect(url_for("messages", student=student_id))
 

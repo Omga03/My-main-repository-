@@ -125,7 +125,7 @@ def perfect(r):
     if r.random() < 0.5:
         return item(f"{s} ___ {rest} yesterday.", simple, [f"{aux} {part}", base, f"was {ing}"], base)
     other = "have" if k == 3 else "has"
-    return item(f"{s} ___ {rest} three times this week.", f"{aux} {part}",
+    return item(f"{s} ___ {rest} three times so far this week.", f"{aux} {part}",
                 [f"{other} {part}", f"{aux} {base}" if base != part else f"is {part}", f"is {ing}"], base)
 
 
@@ -153,27 +153,27 @@ def pattern(r):
 def first_if(r):
     (s, _), (base, third, simple, _, _, rest) = pick(r)
     cond = r.choice(["If there is time later", "If nothing changes", "If everything goes well tomorrow"])
-    return item(f"{cond}, {mid(s)} ___ {rest}.", f"will {base}", [f"would {base}", third, simple], base)
+    return item(f"{cond}, {mid(s)} ___ {rest}.", f"will {base}", [f"would {base}", third, simple], f"{base}, first conditional")
 
 
 def past_cont(r):
     (s, k), (base, _, _simple, _, ing, rest) = pick(r)
     was, were = ("was", "were") if k != 2 else ("were", "was")
     event = r.choice(["when the phone rang", "when I arrived", "when the lights went out"])
-    return item(f"{s} ___ {rest} {event}.", f"{was} {ing}", [f"{were} {ing}", f"is {ing}", f"{was} {base}"], base)
+    return item(f"{s} ___ {rest} {event}.", f"{was} {ing}", [f"{were} {ing}", f"is {ing}", f"{was} {base}"], f"{base}, past continuous")
 
 
 def second_if(r):
     (s, _), (base, _, simple, part, _, rest) = pick(r)
     cond = r.choice(["If there were more time", "If life were easier", "If nobody needed help"])
-    return item(f"{cond}, {mid(s)} ___ {rest}.", f"would {base}", [f"will {base}", simple, f"would have {part}"], base)
+    return item(f"{cond}, {mid(s)} ___ {rest}.", f"would {base}", [f"will {base}", simple, f"would have {part}"], f"{base}, second conditional")
 
 
 def third_if(r):
     (s, _), (base, _, _simple, part, _, rest) = pick(r)
     cond = r.choice(["If there had been time", "If the day had been free", "If someone had asked"])
     return item(f"{cond}, {mid(s)} ___ {rest}.", f"would have {part}",
-                [f"would {base}", f"will have {part}", f"had {part}"], base)
+                [f"would {base}", f"will have {part}", f"had {part}"], f"{base}, third conditional")
 
 
 def passive(r):
@@ -208,7 +208,7 @@ def past_perfect(r):
     (s, k), (base, third, _, part, ing, rest) = pick(r)
     start = r.choice(["By the time I arrived", "Before the meeting started", "Before noon that day"])
     return item(f"{start}, {mid(s)} ___ {rest}.", f"had {part}",
-                [f"has {part}", f"have {part}", third if k == 3 else base, f"was {ing}"], base)
+                [f"has {part}", f"have {part}", third if k == 3 else base, f"was {ing}"], f"{base}, past perfect")
 
 
 def inversion(r):

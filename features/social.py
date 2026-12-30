@@ -5,6 +5,7 @@ from flask import Response, abort, g, redirect, render_template, request, url_fo
 from werkzeug.security import generate_password_hash
 
 import core
+import notify
 from content import COURSES
 
 LESSONS = "SELECT l.*, u.username FROM lessons l JOIN users u ON u.id=l.student_id "
@@ -36,6 +37,7 @@ def register(app):
         context = {"upcoming": upcoming, "todo": todo, "phrase": PHRASES[core.today().toordinal() % len(PHRASES)]}
         if core.is_tutor():
             context["students"] = [(s, core.progress(s["id"])) for s in core.students()]
+            context["flags"] = core.rows("SELECT f.*, u.username FROM flags f JOIN users u ON u.id=f.user_id ORDER BY f.id")
             context["trouble"] = core.rows("SELECT m.key, u.username, m.misses FROM mistakes m "
                                            "JOIN users u ON u.id=m.user_id ORDER BY m.misses DESC, m.id DESC LIMIT 8")
         else:
@@ -147,6 +149,9 @@ def register(app):
                 core.say("That recording format is not supported.", "Формат записи не поддерживается.")
                 return redirect(target)
             if body or audio:
+                other = (core.one("SELECT * FROM users WHERE id=?", student_id) if core.is_tutor()
+                         else core.one("SELECT * FROM users WHERE role='tutor'"))
+                notify.send(other, "New message / Новое сообщение", f"From / От: {g.user['username']}")
                 core.run("INSERT INTO messages (student_id,sender_id,body,audio,sent_utc) VALUES (?,?,?,?,?)",
                          student_id, g.user["id"], body, audio, core.now_utc().isoformat())
                 if audio and not core.is_tutor():

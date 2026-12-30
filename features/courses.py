@@ -5,6 +5,7 @@ from flask import abort, g, redirect, render_template, request, url_for
 
 import core
 from content import COURSES, UNITS
+from features.extras import custom_unit, custom_units
 from features.learn import norm, parse_quiz
 from features.practice import record
 
@@ -49,8 +50,10 @@ def register(app):
         written = {r["unit"] for r in core.rows("SELECT unit FROM writings WHERE user_id=?", g.user["id"])}
         work = core.rows("SELECT w.*, u.username FROM writings w JOIN users u ON u.id=w.user_id "
                          "WHERE ? OR w.user_id=? ORDER BY w.id DESC LIMIT 30", core.is_tutor(), g.user["id"])
+        own = custom_units()
         return render_template("learn.html", courses=COURSES, track=track, best=best,
-                               written=written, work=work, units=UNITS)
+                               written=written, work=work, own=own,
+                               units={**UNITS, **{u["id"]: u for u in own}})
 
     @app.post("/learn/track")
     @core.login_required()
@@ -64,7 +67,7 @@ def register(app):
     @app.route("/learn/unit/<uid>", methods=["GET", "POST"])
     @core.login_required()
     def unit_page(uid):
-        unit = UNITS.get(uid) or abort(404)
+        unit = UNITS.get(uid) or custom_unit(uid) or abort(404)
         questions = parse_quiz(unit["quiz"])
         results = None
         if request.method == "POST":
@@ -94,7 +97,7 @@ def register(app):
     @app.route("/learn/unit/<uid>/write", methods=["GET", "POST"])
     @core.login_required()
     def write(uid):
-        unit = UNITS.get(uid) or abort(404)
+        unit = UNITS.get(uid) or custom_unit(uid) or abort(404)
         subject = request.form.get("subject", "").strip()[:200]
         body = request.form.get("body", "").strip()[:6000]
         checks, words = None, 0

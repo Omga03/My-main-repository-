@@ -15,6 +15,9 @@
 {% endfor %}
 <a class="card action" href="{{ url_for('course_test', track=track) }}">{{ t('Take the course test', 'Итоговый тест курса') }}</a>
 <a class="card action" href="{{ url_for('books') }}">{{ t('Find textbooks', 'Найти учебники') }}</a>
+{% if g.user.role == 'tutor' %}<a class="card action" href="{{ url_for('builder') }}">{{ t('Build your own course', 'Создать свой курс') }}</a>{% endif %}
+{% for course, items in own|groupby('course') %}<h2>{{ course }}</h2>{% for u in items %}<article class="card"><h3>{{ u.title[0] }}</h3>
+  <a class="button" href="{{ url_for('unit_page', uid=u.id) }}">{{ t('Practise', 'Упражнения') }}</a> <a class="button quiet" href="{{ url_for('write', uid=u.id) }}">{{ t('Write', 'Письмо') }}</a></article>{% endfor %}{% endfor %}
 {% if work %}<h2>{{ t('Writing', 'Тексты') }}</h2>
 {% for w in work %}<details class="card"><summary>{{ t(*units[w.unit].title) if w.unit in units else w.unit }}{% if g.user.role == 'tutor' %}, {{ w.username }}{% endif %}{% if w.grade %}: {{ w.grade }}{% endif %}</summary>
   {% if w.subject %}<p><strong>{{ w.subject }}</strong></p>{% endif %}<p class="pre">{{ w.body }}</p><p class="meta">{{ w.sent_utc|local }}</p>

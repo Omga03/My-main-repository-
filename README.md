@@ -11,6 +11,11 @@ text and voice chat, streaks and points, a public front page and level check, an
     flask --app app create-tutor YOURNAME
     flask --app app run
 
+## Email (optional)
+
+Set `SMTP_HOST`, `SMTP_PORT` (default 465), `SMTP_USER`, `SMTP_PASSWORD`, `SITE_URL`,
+then run `flask --app app send-reminders` every hour.
+
 ## Test
 
     pip install pytest
@@ -21,5 +26,5 @@ On a live HTTPS host, set `COOKIE_SECURE=1`.
 
 ## Not built yet
 
-Deployment, email or push reminders, payments, live video (lessons use your own call link).
+Deployment, push notifications, payments.
 Voice recording needs HTTPS (or localhost).

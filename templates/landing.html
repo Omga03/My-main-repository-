@@ -24,6 +24,7 @@
   <li>{{ t('Between lessons you practise, write and send voice messages.', 'Между уроками вы практикуетесь, пишете и шлёте голосовые.') }}</li>
   <li>{{ t('Your tutor reads your work and replies.', 'Преподаватель читает ваши работы и отвечает.') }}</li>
 </ol>
+{% if prices() %}<h2>{{ t('Prices', 'Цены') }}</h2><p class="card pre">{{ prices() }}</p>{% endif %}
 <h2>{{ t('Questions', 'Вопросы') }}</h2>
 {% for q, q_ru, a, a_ru in [
  ('Can I sign up myself?','Можно зарегистрироваться самому?','No. Ask your tutor for an account.','Нет. Попросите аккаунт у преподавателя.'),

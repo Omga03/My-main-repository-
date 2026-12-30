@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, delete %}
+{% block content %}<h1>{{ t('Build a course', 'Конструктор курса') }}</h1>
+<form method="post" class="card">{{ csrf() }}
+<label>{{ t('Course name (same name groups units)', 'Название курса') }} <input name="course" value="{{ form.course }}" required></label>
+<label>{{ t('Unit title', 'Название темы') }} <input name="title" value="{{ form.title }}" required></label>
+<label>{{ t('Short explanation', 'Краткое объяснение') }} <textarea name="note" rows="2">{{ form.note }}</textarea></label>
+<label>{{ t('Exercises (same format as quizzes)', 'Упражнения (формат тестов)') }} <textarea name="quiz" rows="8" required placeholder="She ___ here.&#10;= works&#10;&#10;&gt; Nice to meet you.">{{ form.quiz }}</textarea></label>
+<label>{{ t('Writing task', 'Письменное задание') }} <input name="task" value="{{ form.task }}" required></label>
+<label>{{ t('Minimum words', 'Минимум слов') }} <input type="number" name="words" value="50" min="10" max="500"></label>
+<button>{{ t('Add unit', 'Добавить тему') }}</button></form>
+{% for u in units %}<article class="card"><h3>{{ u.course }}: {{ u.title[0] }}</h3><a href="{{ url_for('unit_page', uid=u.id) }}">{{ t('Open', 'Открыть') }}</a>{{ delete(url_for('delete_unit', unit_id=u.id[1:]|int)) }}</article>{% endfor %}
+{% endblock %}

@@ -25,6 +25,8 @@
 <h2>{{ t('Waiting for your feedback', 'Ждут проверки') if g.user.role == 'tutor' else t('To do', 'Сделать') }}</h2>
 {% for h in todo %}<a class="card action" href="{{ url_for('homework_list') }}">{{ h.title }}{% if g.user.role == 'tutor' %}, {{ h.username }}{% endif %}</a>
 {% else %}<p class="empty">{{ t('All caught up.', 'Всё сделано.') }}</p>{% endfor %}
+{% if flags %}<h2>{{ t('Reported problems', 'Сообщения об ошибках') }}</h2>{% for f in flags %}{% set level, number = f.item.split('/') %}<article class="card"><a href="{{ url_for('take_drill', level=level, number=number|int) }}">{{ level|upper }} {{ number }}</a>: {{ f.note }} ({{ f.username }})
+<form method="post" action="{{ url_for('clear_flag', flag_id=f.id) }}">{{ csrf() }}<button class="quiet small">{{ t('Resolved', 'Решено') }}</button></form></article>{% endfor %}{% endif %}
 {% if trouble %}<h2>{{ t('What students get wrong', 'Где ошибаются ученики') }}</h2>
 <ul class="card">{% for m in trouble %}<li>{{ m.key }} ({{ m.username }}, ×{{ m.misses }})</li>{% endfor %}</ul>{% endif %}
 {% if g.user.role == 'tutor' %}

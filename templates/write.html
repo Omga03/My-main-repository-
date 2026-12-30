@@ -9,6 +9,9 @@
   <p class="meta">{{ t('Words', 'Слов') }}: <span data-count>0</span> / {{ unit.words }}</p>
   {% if checks %}<ul>{% for label, ok in checks %}<li>{{ '✅' if ok else '⬜' }} {{ label }}</li>{% endfor %}</ul>
   <p class="meta">{{ t('These checks do not judge grammar. Your tutor does.', 'Это не проверка грамматики. Её проверит преподаватель.') }}</p>{% endif %}
+  <button type="button" class="quiet" data-grammar data-none="{{ t('No problems found. That does not prove it is perfect.', 'Замечаний нет. Это не гарантия, что всё верно.') }}" data-error="{{ t('The grammar service did not answer. Try again later.', 'Сервис проверки не ответил. Попробуйте позже.') }}">{{ t('Check grammar', 'Проверить грамматику') }}</button>
+  <p class="meta">{{ t('Check grammar sends your text to', 'Проверка грамматики отправляет текст на') }} <a href="https://languagetool.org" target="_blank" rel="noopener">LanguageTool</a>.</p>
+  <ul data-issues></ul>
   <button name="action" value="check" class="quiet">{{ t('Check', 'Проверить') }}</button>
   {% if g.user.role == 'student' %}<button name="action" value="send">{{ t('Send to tutor', 'Отправить') }}</button>{% endif %}
 </form>

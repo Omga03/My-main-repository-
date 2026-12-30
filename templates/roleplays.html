@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}<h1>{{ t('Role-play', 'Ролевые диалоги') }}</h1>
+<p>{{ t('A scripted partner, not AI. Listen, answer in your own words, then compare with a sample.', 'Собеседник по сценарию, не ИИ. Послушайте, ответьте своими словами и сравните с образцом.') }}</p>
+{% for key, s in scenes.items() %}<a class="card action" href="{{ url_for('roleplay', scene=key) }}">{{ t(*s.title) }}</a>{% endfor %}
+{% endblock %}

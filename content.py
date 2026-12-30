@@ -179,3 +179,31 @@ DICTATION = ["I usually get up at seven.", "Could you help me with this, please?
 SOUND_PAIRS = [("ship", "sheep", 1), ("bad", "bed", 0), ("wet", "vet", 1), ("think", "sink", 0),
                ("live", "leave", 1), ("hat", "heart", 0), ("work", "walk", 0), ("cap", "cup", 1),
                ("thin", "tin", 0), ("west", "vest", 1)]
+
+# Scripted role-plays: the partner says a line, the learner answers aloud or in writing.
+ROLEPLAYS = {
+    "cafe": {"title": ("At a café", "В кафе"), "lines": [
+        ["Hi there! What can I get you?", "I'd like a coffee, please."],
+        ["Small, medium or large?", "A medium one, please."],
+        ["Anything to eat?", "Yes, could I have a sandwich?"],
+        ["For here or to go?", "For here, thanks."],
+        ["That's eight dollars.", "Here you are. Can I pay by card?"]]},
+    "airport": {"title": ("At the airport", "В аэропорту"), "lines": [
+        ["Good morning. May I see your passport?", "Sure, here it is."],
+        ["Are you checking any bags?", "Yes, just one suitcase."],
+        ["Window or aisle seat?", "A window seat, please."],
+        ["Did you pack the bag yourself?", "Yes, I did."],
+        ["Boarding starts at nine, gate twelve.", "Thank you. Where is gate twelve?"]]},
+    "interview": {"title": ("Job interview", "Собеседование"), "lines": [
+        ["Thanks for coming. Can you tell me about yourself?", "I studied economics and I enjoy working with people."],
+        ["Why do you want this job?", "I want to learn and grow with your company."],
+        ["What is your greatest strength?", "I am organised and I learn quickly."],
+        ["Tell me about a difficulty you solved.", "Once we had a late project, so I made a new plan."],
+        ["Do you have any questions for us?", "Yes. What does a typical day look like?"]]},
+    "doctor": {"title": ("At the doctor's", "У врача"), "lines": [
+        ["Hello. What seems to be the problem?", "I have had a headache since yesterday."],
+        ["Do you have a fever?", "No, I don't think so."],
+        ["Are you taking any medicine?", "No, I'm not."],
+        ["Any allergies?", "I'm not aware of any."],
+        ["Come back if it gets worse.", "I will. Thank you, doctor."]]},
+}

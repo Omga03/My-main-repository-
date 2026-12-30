@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}<h1>{{ t('Video call', 'Видеозвонок') }}</h1>
+<div data-call="{{ url_for('signal', student_id=student_id) }}" data-csrf="{{ csrf_token() }}" data-caller="{{ 'yes' if g.user.role == 'tutor' else '' }}"
+ data-wait="{{ t('Waiting for the other person…', 'Ждём собеседника…') }}" data-on="{{ t('Connected', 'Соединено') }}" data-fail="{{ t('Could not connect. Use the Jitsi button on the calls page.', 'Не удалось соединиться. Откройте звонок Jitsi.') }}" data-nocam="{{ t('Allow the camera and microphone, then try again.', 'Разрешите камеру и микрофон и повторите.') }}">
+<video data-remote autoplay playsinline></video><video data-local autoplay playsinline muted></video>
+<p data-state role="status"></p>
+<p class="row"><button data-start>{{ t('Start camera and join', 'Включить камеру и войти') }}</button><button class="quiet" data-mute hidden>{{ t('Mute / unmute', 'Микрофон вкл/выкл') }}</button><button class="quiet" data-hang hidden>{{ t('Leave', 'Выйти') }}</button></p>
+</div>
+<p class="meta">{{ t('One to one. The video goes directly between the two devices, so each side can see the other network address. Some networks block it.', 'Один на один. Видео идёт напрямую между устройствами, поэтому стороны видят сетевой адрес друг друга. Некоторые сети это блокируют.') }}</p>
+{% endblock %}

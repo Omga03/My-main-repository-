@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "macros.html" import say %}
+{% block content %}<h1>{{ t(*scene.title) }}</h1>
+<div data-roleplay="{{ lines }}" data-done="{{ t('That is the end. Well done.', 'Конец диалога. Отлично.') }}" data-sample="{{ t('Sample answer', 'Образец') }}" data-listen="{{ t('Listen', 'Слушать') }}"></div>
+<form data-turn class="card"><label>{{ t('Your answer', 'Ваш ответ') }} <textarea name="answer" rows="2" lang="en" required></textarea></label>
+<button type="button" class="quiet" data-speak hidden>{{ t('Speak my answer', 'Сказать голосом') }}</button> <button>{{ t('Reply', 'Ответить') }}</button>
+<p class="meta">{{ t('Voice typing is done by your browser, which may send audio to Apple or Google.', 'Голосовой ввод выполняет браузер; аудио может передаваться в Apple или Google.') }}</p></form>
+{% endblock %}

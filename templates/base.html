@@ -6,6 +6,9 @@
 <meta name="description" content="{{ t('English lessons with your own tutor, for Russian speakers.', 'Английский с личным преподавателем для говорящих по-русски.') }}">
 <title>{% block title %}{{ t('English lessons', 'Уроки английского') }}{% endblock %} | {{ t('Say it!', 'Скажи!') }}</title>
 <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}">
+<link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-180.png') }}">
+<meta name="theme-color" content="#2f4fd8">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 <script defer src="{{ url_for('static', filename='app.js') }}"></script>
 <body class="{{ 'in' if g.user else 'out' }}">

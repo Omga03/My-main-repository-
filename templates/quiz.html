@@ -15,5 +15,7 @@
 {% endfor %}
 <button>{{ t('Check answers', 'Проверить') }}</button>
 </form>
+{% if report_url %}<details class="card"><summary>{{ t('Report a problem with this drill', 'Сообщить об ошибке') }}</summary>
+<form method="post" action="{{ report_url }}">{{ csrf() }}<label>{{ t('What looks wrong?', 'Что не так?') }} <input name="note" required maxlength="500"></label><button class="quiet">{{ t('Send', 'Отправить') }}</button></form></details>{% endif %}
 {% if next_url %}<a class="card action" href="{{ next_url }}">{{ t('Next drill', 'Следующая тренировка') }}</a>{% endif %}
 {% endblock %}

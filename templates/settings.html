@@ -4,9 +4,13 @@
 <h1>{{ t('Settings', 'Настройки') }}</h1>
 <form method="post" class="card">{{ csrf() }}
   <label>{{ t('Time zone', 'Часовой пояс') }} <select name="tz">{% for z in zones %}<option {{ 'selected' if z == g.user.tz }}>{{ z }}</option>{% endfor %}</select></label>
+  <label>{{ t('Email for reminders (optional)', 'Почта для напоминаний (необязательно)') }} <input type="email" name="email" value="{{ g.user.email }}"></label>
+  {% if not mail_on() %}<p class="meta">{{ t('Email sending is not switched on yet.', 'Отправка писем пока не включена.') }}</p>{% endif %}
   <label>{{ t('Current password', 'Текущий пароль') }} <input type="password" name="old" autocomplete="current-password"></label>
   <label>{{ t('New password (leave empty to keep)', 'Новый пароль (пусто = не менять)') }} <input type="password" name="new" minlength="8" autocomplete="new-password"></label>
   <button>{{ t('Save', 'Сохранить') }}</button>
 </form>
+{% if g.user.role == 'tutor' %}<form method="post" action="{{ url_for('set_prices') }}" class="card">{{ csrf() }}
+  <label>{{ t('Lesson prices shown on the public front page (leave empty to hide)', 'Цены на главной странице (пусто = скрыть)') }} <textarea name="prices" rows="4">{{ prices() }}</textarea></label><button>{{ t('Save prices', 'Сохранить цены') }}</button></form>{% endif %}
 <form method="post" action="{{ url_for('logout') }}">{{ csrf() }}<button class="quiet">{{ t('Log out', 'Выйти') }}</button></form>
 {% endblock %}

@@ -293,3 +293,56 @@ def test_call_rooms_are_private_and_invite_reaches_chat(app):
     assert "Join me on a video call" in page(anna, "/messages")
     assert anna.get("/messages/latest?student=3").get_json()["latest"] == 1
     assert boris.get("/messages/latest").get_json()["latest"] == 0
+
+
+def test_own_course_unit(app):
+    teacher, anna = login(app, "teacher"), login(app, "anna")
+    post(teacher, "/courses/build", course="Pets", title="Cats", quiz="A cat ___.\n= purrs", task="Describe a pet", words="10")
+    assert "Cats" in page(anna, "/learn")
+    assert "1/1" in post(anna, "/learn/unit/c1", q0="purrs").get_data(as_text=True)
+    page(anna, "/learn/unit/c1/write")
+    assert anna.get("/courses/build").status_code == 403
+    post(teacher, "/courses/1/delete")
+    assert anna.get("/learn/unit/c1").status_code == 404
+
+
+def test_prices_reports_and_roleplay(app):
+    teacher, anna = login(app, "teacher"), login(app, "anna")
+    assert "<h2>Prices</h2>" not in page(app.test_client(), "/")
+    post(teacher, "/prices", prices="1 lesson: 1000")
+    assert "1 lesson: 1000" in page(app.test_client(), "/")
+    post(anna, "/drills/a1/1/report", note="odd sentence")
+    assert "odd sentence" in page(teacher, "/")
+    page(anna, "/practice/roleplay/cafe")
+
+
+def test_email_notices_and_reminders(app, monkeypatch):
+    import time
+    from datetime import UTC, datetime, timedelta
+
+    import notify
+    from features.extras import send_reminders
+    sent = []
+    monkeypatch.setenv("SMTP_HOST", "mail.invalid")
+    monkeypatch.setattr(notify, "deliver", lambda to, subject, body: sent.append((to, subject)))
+    teacher, anna = login(app, "teacher"), login(app, "anna")
+    post(anna, "/settings", tz="UTC", email="anna@example.com")
+    assert "looks wrong" in post(anna, "/settings", email="a@b").get_data(as_text=True)
+    post(teacher, "/settings", tz="UTC")
+    soon = (datetime.now(UTC) + timedelta(hours=5)).strftime("%Y-%m-%dT%H:%M")
+    post(teacher, "/lessons", student_id="2", topic="Soon", starts=soon)
+    with app.app_context():
+        assert send_reminders() == 1
+        assert send_reminders() == 0
+    post(teacher, "/messages", student="2", body="hi")
+    time.sleep(0.2)
+    assert [to for to, _ in sent] == ["anna@example.com"] * 2
+
+
+def test_video_signals_are_private(app):
+    teacher, anna, boris = login(app, "teacher"), login(app, "anna"), login(app, "boris")
+    teacher.post("/video/2/signal", data={"csrf": token(teacher), "data": "{}", "fresh": "1"})
+    assert len(anna.get("/video/2/signal").get_json()) == 1
+    assert teacher.get("/video/2/signal").get_json() == []
+    assert boris.get("/video/2/signal").status_code == 404
+    assert boris.get("/video/2").status_code == 404

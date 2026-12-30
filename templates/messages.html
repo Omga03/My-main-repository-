@@ -8,7 +8,7 @@
 <div data-live="{{ url_for('latest_message', student=student_id) }}" data-last="{{ thread[-1].id if thread else 0 }}"></div>
 <p><button type="button" data-new hidden>{{ t('New message, show it', 'Новое сообщение, показать') }}</button></p>
 {% for m in thread %}<div class="bubble {{ 'reply' if m.sender_id == g.user.id else 'hello' }}">
-  {% if m.body == '[call]' %}<p>{{ t('Join me on a video call', 'Присоединяйтесь к видеозвонку') }}</p><a class="button" href="{{ room_url(student_id) }}" target="_blank" rel="noopener noreferrer">{{ t('Join video call', 'Войти в звонок') }}</a>
+  {% if m.body == '[call]' %}<p>{{ t('Join me on a video call', 'Присоединяйтесь к видеозвонку') }}</p><a class="button" href="{{ url_for('video', student_id=student_id) }}">{{ t('Join video call', 'Войти в звонок') }}</a>
   {% elif m.body %}<p class="pre">{{ m.body }}</p>{% endif %}
   {% if m.audio %}<audio controls preload="none" src="{{ url_for('message_audio', item_id=m.id) }}"></audio>{% endif %}
   <p class="meta">{{ m.sent_utc|local }}</p></div>

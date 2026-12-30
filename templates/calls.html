@@ -4,6 +4,7 @@
 <p>{{ t('Calls open in a new tab on meet.jit.si, a free outside service. Whoever starts a room may have to sign in there (Google, Facebook or GitHub).', 'Звонок откроется в новой вкладке на meet.jit.si, это бесплатный сторонний сервис. Тому, кто открывает комнату, может понадобиться вход (Google, Facebook или GitHub).') }}</p>
 <article class="card"><h3>{{ t('Group class', 'Групповой урок') }}</h3><a class="button" href="{{ room_url('class') }}" target="_blank" rel="noopener noreferrer">{{ t('Open the class room', 'Открыть класс') }}</a></article>
 {% for s in people %}<article class="card"><h3>{{ s.username if g.user.role == 'tutor' else t('With my tutor', 'С преподавателем') }}</h3>
-<a class="button" href="{{ room_url(s.id) }}" target="_blank" rel="noopener noreferrer">{{ t('Join video call', 'Войти в звонок') }}</a>
+<a class="button" href="{{ url_for('video', student_id=s.id) }}">{{ t('Call here on the site', 'Звонок на сайте') }}</a>
+<a class="button quiet" href="{{ room_url(s.id) }}" target="_blank" rel="noopener noreferrer">{{ t('Backup: Jitsi', 'Запасной: Jitsi') }}</a>
 {% if g.user.role == 'tutor' %}<form method="post" action="{{ url_for('invite', student_id=s.id) }}">{{ csrf() }}<button class="quiet">{{ t('Invite in chat', 'Пригласить в чате') }}</button></form>{% endif %}</article>{% endfor %}
 {% endblock %}

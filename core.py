@@ -58,6 +58,15 @@ CREATE TABLE IF NOT EXISTS mistakes (
 CREATE TABLE IF NOT EXISTS letters (
   id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), body TEXT NOT NULL,
   written TEXT NOT NULL, opens TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS custom_units (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, course TEXT NOT NULL, title TEXT NOT NULL, note TEXT NOT NULL,
+  quiz TEXT NOT NULL, task TEXT NOT NULL, words INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS site_text (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS flags (
+  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), item TEXT NOT NULL, note TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS signals (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, student_id INTEGER NOT NULL, sender TEXT NOT NULL,
+  data TEXT NOT NULL, at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS failures (who TEXT NOT NULL, at TEXT NOT NULL);
 """
 
@@ -66,7 +75,8 @@ NEW_COLUMNS = {
     "users": {"tz": "TEXT NOT NULL DEFAULT 'Europe/Moscow'",
               "lang": "TEXT NOT NULL DEFAULT 'en'",
               "track": "TEXT NOT NULL DEFAULT 'basics'",
-              "levels": "TEXT NOT NULL DEFAULT ''"},
+              "levels": "TEXT NOT NULL DEFAULT ''", "email": "TEXT NOT NULL DEFAULT ''"},
+    "lessons": {"reminded": "INTEGER NOT NULL DEFAULT 0"},
     "homework": {"answer": "TEXT NOT NULL DEFAULT ''", "answer_stored": "TEXT",
                  "answer_name": "TEXT", "feedback": "TEXT NOT NULL DEFAULT ''",
                  "grade": "TEXT NOT NULL DEFAULT ''"},

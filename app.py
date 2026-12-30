@@ -1,5 +1,6 @@
 """English lessons portal for one tutor and their students."""
 import os
+import re
 import secrets
 from datetime import timedelta
 from pathlib import Path
@@ -9,7 +10,7 @@ from flask import Flask, abort, g, redirect, render_template, request, session, 
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import core
-from features import courses, homework, learn, practice, site, social, studio
+from features import courses, extras, homework, learn, practice, site, social, studio
 
 
 def create_app(data_dir=None):
@@ -53,7 +54,7 @@ def create_app(data_dir=None):
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "same-origin"
         response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; media-src 'self' blob:; img-src 'self' data:; connect-src 'self' https://openlibrary.org")
+            "default-src 'self'; media-src 'self' blob:; img-src 'self' data:; connect-src 'self' https://openlibrary.org https://api.languagetool.org")
         return response
 
     def csrf_token():
@@ -113,6 +114,12 @@ def create_app(data_dir=None):
             tz = request.form.get("tz")
             if tz in core.ZONES:
                 core.run("UPDATE users SET tz=? WHERE id=?", tz, g.user["id"])
+            if "email" in request.form:
+                email = request.form["email"].strip()[:200]
+                if email and not re.fullmatch(r"[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+", email):
+                    core.say("That email address looks wrong.", "Проверьте адрес почты.")
+                    return redirect(url_for("settings"))
+                core.run("UPDATE users SET email=? WHERE id=?", email, g.user["id"])
             new = request.form.get("new", "")
             if new:
                 if len(new) < 8 or not check_password_hash(g.user["password_hash"],
@@ -132,7 +139,7 @@ def create_app(data_dir=None):
     def more():
         return render_template("more.html")
 
-    for module in (homework, learn, social, courses, practice, site, studio):
+    for module in (homework, learn, social, courses, practice, site, studio, extras):
         module.register(app)
 
     @app.cli.command("create-tutor")

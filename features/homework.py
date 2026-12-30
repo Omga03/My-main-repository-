@@ -1,6 +1,7 @@
 from flask import g, redirect, render_template, request, url_for
 
 import core
+import notify
 
 LIST = "SELECT h.*, u.username FROM homework h JOIN users u ON u.id=h.student_id "
 
@@ -37,6 +38,7 @@ def register(app):
         core.run("INSERT INTO homework (student_id,title,details,due,pdf_stored,pdf_name) "
                  "VALUES (?,?,?,?,?,?)", student["id"], title,
                  request.form.get("details", "").strip(), request.form.get("due", ""), stored, name)
+        notify.send(student, "New homework / Новое задание", title)
         core.say("Homework assigned.", "Задание отправлено.")
         return back()
 
